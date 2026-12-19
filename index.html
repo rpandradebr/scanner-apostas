@@ -967,7 +967,7 @@
     <div class="linha c3">
       <div><label for="fav-data">Data</label><input type="date" id="fav-data"></div>
       <div><label for="fav-data-ate">Até (opcional)</label><input type="date" id="fav-data-ate" title="Intervalo de dias"></div>
-      <div style="align-self:end"><button class="acao" id="btn-odds">Buscar odds do dia</button></div>
+      <div style="align-self:end"><button class="acao" id="btn-odds" title="As odds já são carregadas sozinhas toda manhã. Clique aqui só para buscar as odds mais recentes.">🔄 Atualizar odds</button></div>
       <div style="align-self:end;font-size:13px;color:var(--chalk-dim)" id="fav-status"></div>
     </div>
     <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--chalk-dim);cursor:pointer;margin-bottom:6px">
@@ -1030,6 +1030,14 @@
     </label>
     <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--chalk-dim);cursor:pointer;margin-bottom:6px">
       <input type="checkbox" id="su-so-temporada" style="width:auto"> Analisar só jogos da temporada atual (evita jogos antigos que distorcem)
+    </label>
+    <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--chalk-dim);margin-bottom:6px">
+      Rigor do Lay Muito Favorito:
+      <select id="su-rigor-mf" style="width:auto;padding:4px 8px">
+        <option value="rigido">Rígido (odd ≤1.55 · marca 88% · sofre 80%)</option>
+        <option value="medio" selected>Médio (odd ≤1.65 · marca 82% · sofre 72%)</option>
+        <option value="flexivel">Flexível (odd ≤1.80 · marca 75% · sofre 65%)</option>
+      </select>
     </label>
     <div id="su-aviso"></div>
     <div id="su-lista"></div>
@@ -1405,6 +1413,7 @@
 
     <div class="tabela-scroll"><table class="comp" style="font-size:13px">
       <tr><th style="text-align:center;white-space:nowrap">Versão</th><th style="text-align:left">O que mudou</th></tr>
+      <tr><td class="valor" style="text-align:center"><b>v5.16</b></td><td><b>Grade e odds automáticas.</b> Todo dia às 5h (Bahia) uma rotina grava a grade e as odds no banco; ao abrir o site, a <b>Grade do dia</b> e os <b>Favoritos</b> já aparecem carregados. O botão <b>🔄 Atualizar odds</b> busca as odds mais recentes quando você quiser.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.04</b></td><td>Agora o <b>card inteiro abre a ficha</b> do jogo nas abas <b>⭐ Notas</b>, <b>🔟 Aposta Nota 10</b> e <b>💡 Sugestões do dia</b> — antes só o nome era clicável, num alvo pequeno. O card destaca ao passar o mouse e mostra "abrir ficha ›". Os botões de salvar, remover e "Peguei" continuam funcionando sem abrir a ficha. Além disso, quando o jogo não está mais na grade em memória, o sistema <b>busca o jogo no banco</b> (tolerando acentos e variações de nome) para a ficha abrir completa — com escudos, odds e estatísticas — em vez de abrir só com os nomes.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.03</b></td><td>Em <b>Favoritos do dia</b> agora você escolhe <b>🗂️ Cards</b> ou <b>📋 Lista</b>. A lista voltou no formato de tabela compacta, mas melhor que a original: traz a probabilidade implícita ao lado da odd e uma coluna de margem da casa. A escolha fica salva no navegador.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.02</b></td><td>Nova aba <b>🎰 Múltiplas do dia</b> no grupo Punter: monta três combinações (Vencedor, Over 2.5 e Under 2.5) com as seleções mais sólidas do dia, de 2 a 5 jogos, cada perna clicável para a ficha. Mostra odd combinada, <b>chance real</b> pelo modelo, <b>odd justa</b> e o <b>valor</b> da múltipla — deixando claro quando o mercado paga menos do que o risco e as simples rendem mais.</td></tr>
@@ -2042,7 +2051,7 @@ function filtraPrincipais(jogos, checkboxId){
 // ==========================================================
 // CONFIGURAÇÃO — preencha com os dados do SEU projeto Supabase
 // ==========================================================
-const APP_VERSAO = "v5.12";
+const APP_VERSAO = "v5.16";
 const SUPABASE_URL = "https://numdfazhxvykfemnvtxf.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_bGpo0XBNosRx9H4vwvPvvA_uPQL6Nph";
 const EDGE_URL = SUPABASE_URL + "/functions/v1/scanner";
@@ -2050,25 +2059,40 @@ const EDGE_URL = SUPABASE_URL + "/functions/v1/scanner";
 document.getElementById('versao').textContent = "Painel de Mercados — " + APP_VERSAO;
 
 // Detector de erros: nada quebra em silêncio
-window.addEventListener('error', ev => {
+// ignora erros que NÃO são do Scanner: extensões do navegador, bibliotecas externas
+// minificadas (nomes em maiúsculas tipo M_ID), scripts de terceiros, etc.
+function ehErroExterno(msg, origem){
+  const m = String(msg || '');
+  const o = String(origem || '');
+  // erros de extensões do navegador (chrome-extension://, moz-extension://, safari-...)
+  if (/extension:\/\/|safari-web-extension/.test(o)) return true;
+  // variáveis minificadas de libs/extensões (ex: M_ID, A_B, reading 'xyz') — nosso código usa nomes legíveis
+  if (/reading '[A-Za-z0-9_$]{1,5}'/.test(m) && !/mandante|visitante|fixture|gols|odd|data_jogo|mercado|confianca|resultado/i.test(m)) return true;
+  // mensagens genéricas de scripts cross-origin
+  if (/Script error|ResizeObserver|M_ID/i.test(m)) return true;
+  return false;
+}
+const _errosJaMostrados = new Set(); // evita repetir o mesmo aviso dezenas de vezes
+function mostrarAviso(titulo, msg, extra){
+  const chave = titulo + '|' + msg;
+  if (_errosJaMostrados.has(chave)) return; // já mostrou esse erro, não repete
+  _errosJaMostrados.add(chave);
   const alvo = document.querySelector('.wrap');
   if (!alvo) return;
   const div = document.createElement('div');
   div.className = 'aviso erro';
   div.style.marginBottom = '14px';
-  div.innerHTML = '<b>⚠️ Erro de JavaScript detectado:</b> ' + (ev.message || 'desconhecido') +
-    (ev.lineno ? ' (linha ' + ev.lineno + ')' : '') + ' — tire um print deste aviso e mande para o Claude.';
+  div.innerHTML = `<b>${titulo}</b> ${msg}${extra||''} — tire um print deste aviso e mande para o Claude.`;
   alvo.insertBefore(div, alvo.children[2] ?? null);
+}
+window.addEventListener('error', ev => {
+  if (ehErroExterno(ev.message, ev.filename)) return;
+  mostrarAviso('⚠️ Erro de JavaScript detectado:', ev.message || 'desconhecido', ev.lineno ? ' (linha ' + ev.lineno + ')' : '');
 });
 window.addEventListener('unhandledrejection', ev => {
-  const alvo = document.querySelector('.wrap');
-  if (!alvo) return;
-  const div = document.createElement('div');
-  div.className = 'aviso erro';
-  div.style.marginBottom = '14px';
-  div.innerHTML = '<b>⚠️ Falha assíncrona:</b> ' + (ev.reason?.message ?? ev.reason ?? 'desconhecida') +
-    ' — tire um print deste aviso e mande para o Claude.';
-  alvo.insertBefore(div, alvo.children[2] ?? null);
+  const msg = ev.reason?.message ?? ev.reason ?? 'desconhecida';
+  if (ehErroExterno(msg, ev.reason?.stack)) return;
+  mostrarAviso('⚠️ Falha assíncrona:', msg, '');
 });
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -5631,6 +5655,31 @@ $('btn-odds').addEventListener('click', async () => {
 });
 
 let favJogosComOdds = [];
+// ---- Abertura automática (v5.16): grade + odds do banco, sem clicar em nada ----
+async function favoritosAuto(){
+  const data = $('fav-data').value || hojeISO();
+  try{
+    await carregarOddsMapa(data);
+    if (!Object.keys(oddsMap).length){
+      $('fav-status').textContent = 'Ainda sem odds de hoje no banco. Clique em 🔄 Atualizar odds.';
+      return;
+    }
+    const rg = await chamarEdge({ acao:'grade', data });
+    window._favTodos = (rg.jogos ?? []).filter(j => oddsMap[j.fixture_id] && jogoValido(j));
+    favJogosComOdds = filtraPrincipais(window._favTodos, 'fav-principais');
+    desenharFavoritos(favJogosComOdds);
+    desenharGols(favJogosComOdds);
+    const ts = Object.values(oddsMap).map(o => o.atualizado_em).filter(Boolean).sort().pop();
+    const hh = ts ? new Date(ts).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit', timeZone:'America/Bahia' }) : '';
+    $('fav-status').textContent = `✅ ${favJogosComOdds.length} jogos com odds` + (hh ? ` · odds de ${hh}` : '');
+  }catch(_){ }
+}
+async function abrirSiteAutomatico(){
+  try{ await carregarGrade(); }catch(_){ }
+  try{ await favoritosAuto(); }catch(_){ }
+}
+window.abrirSiteAutomatico = abrirSiteAutomatico;
+
 $('sub-vencedor').addEventListener('click', () => {
   $('sub-vencedor').style.borderColor='var(--amber)'; $('sub-vencedor').style.color='var(--amber)';
   $('sub-gols').style.borderColor=''; $('sub-gols').style.color='';
@@ -5929,15 +5978,18 @@ function desenharRankingsSug(){
     // nota alta quando o favorito vence muito e a zebra vence pouco
     c._layz = Math.min(100, Math.max(0, Math.round(60 + (pctVitFav-50)*0.6 - pctVitZebra*0.5)));
     // LAYS MUITO FAVORITO: dependem de odds (favorito claro) + histórico forte. 0 quando não se qualifica.
+    // rigor ajustável pelo seletor su-rigor-mf
+    const rigorMF = $('su-rigor-mf') ? $('su-rigor-mf').value : 'medio';
+    const cfgMF = { rigido:{odd:1.55,marca:88,sofre:80,vit:60}, medio:{odd:1.65,marca:82,sofre:72,vit:55}, flexivel:{odd:1.80,marca:75,sofre:65,vit:50} }[rigorMF] || {odd:1.65,marca:82,sofre:72,vit:55};
     const oM = c.o?.odd_home ?? 99, oV = c.o?.odd_away ?? 99;
     c._lay01mf = 0;
-    if (oM <= 1.65 && oM < oV && c.em.pctMarcou >= 85 && c.ev.pctSofreu >= 75 && c.em.pctVit >= 55){
-      const score = (c.em.pctMarcou-85)/5 + (c.ev.pctSofreu-75)/8 + (1.65-oM)*8 + (c.em.pctVit-55)/15;
+    if (oM <= cfgMF.odd && oM < oV && c.em.pctMarcou >= cfgMF.marca && c.ev.pctSofreu >= cfgMF.sofre && c.em.pctVit >= cfgMF.vit){
+      const score = (c.em.pctMarcou-cfgMF.marca)/5 + (c.ev.pctSofreu-cfgMF.sofre)/8 + (cfgMF.odd-oM)*8 + (c.em.pctVit-cfgMF.vit)/15;
       c._lay01mf = Math.min(100, Math.round(75 + score*2.5));
     }
     c._lay10mf = 0;
-    if (oV <= 1.65 && oV < oM && c.ev.pctMarcou >= 85 && c.em.pctSofreu >= 75 && c.ev.pctVit >= 55){
-      const score = (c.ev.pctMarcou-85)/5 + (c.em.pctSofreu-75)/8 + (1.65-oV)*8 + (c.ev.pctVit-55)/15;
+    if (oV <= cfgMF.odd && oV < oM && c.ev.pctMarcou >= cfgMF.marca && c.em.pctSofreu >= cfgMF.sofre && c.ev.pctVit >= cfgMF.vit){
+      const score = (c.ev.pctMarcou-cfgMF.marca)/5 + (c.em.pctSofreu-cfgMF.sofre)/8 + (cfgMF.odd-oV)*8 + (c.ev.pctVit-cfgMF.vit)/15;
       c._lay10mf = Math.min(100, Math.round(75 + score*2.5));
     }
   });
@@ -5955,7 +6007,7 @@ function desenharRankingsSug(){
     if (ehMF) lista = lista.filter(x => x.v > 0);
     lista = lista.slice(0, 15);
     const avisoMF = ehMF && !lista.length
-      ? '<p class="msg-vazia">Nenhum jogo se qualifica agora. Este mercado exige <b>odds carregadas</b> (aba Favoritos → Buscar odds do dia) e um favorito muito claro. Sem odds ou sem favorito forte, fica vazio.</p>'
+      ? '<p class="msg-vazia">Nenhum jogo do dia tem um favorito forte o suficiente para este mercado. Ele exige um <b>favorito muito claro</b> (odd ≤ 1.65) que marca muito e um adversário que sofre muito. É um filtro rigoroso — é normal ficar vazio em dias sem favoritões.</p>'
       : '';
     corpo += `<div class="rk-corpo" id="rkc-${m.id}" style="display:${i===0?'block':'none'}">
       <p style="font-size:12.5px;color:var(--chalk-dim);margin:6px 0">${m.dica} · média dos últimos 20 jogos de cada equipe.</p>
@@ -11757,6 +11809,7 @@ function liberarApp(user){
     window.__appIniciado = true;
     setTimeout(() => { try{ atualizarCota(); }catch(_){ } }, 300);
     setTimeout(() => { try{ autoColheitaDiaria(); }catch(_){ } }, 4000);
+    setTimeout(() => { try{ abrirSiteAutomatico(); }catch(_){ } }, 800);
   }
 }
 async function fazerLogin(){
