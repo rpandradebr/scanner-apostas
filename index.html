@@ -542,7 +542,7 @@
     <div class="menu-grupo fechado">
       <div class="menu-grupo-titulo" onclick="toggleGrupo(this)">📈 Trader <span class="menu-seta">▾</span></div>
       <div class="menu-grupo-itens">
-        <button data-aba="ranking" title="Os 10 melhores jogos de CADA mercado do dia, de uma vez só, para você escolher onde apostar.">🏅 Ranking do dia</button>
+        <button data-aba="ranking" title="Os 10 melhores jogos de cada mercado do dia: escolha o mercado e veja só ele.">🏅 Ranking do dia</button>
         <button data-aba="sugestoes" title="O funil do dia: cruza odds e histórico e sugere os melhores jogos, com nota e mercado.">💡 Sugestões do dia</button>
         <button data-aba="topdia" title="Os 10 melhores jogos do dia pontuados por mercado (Back favorito, Under 3.5, lays).">🏆 TOP do dia</button>
         <button data-aba="metodo0x0" title="Times que vêm de 0x0 (1 ou 2 seguidos) — tendência de estourar e voltar a marcar gols.">🎯 Método 0x0</button>
@@ -1049,7 +1049,7 @@
   <section id="aba-ranking">
     <h2>🏅 Ranking do dia — os 10 melhores jogos de cada mercado</h2>
     <p style="font-size:14px;color:var(--chalk-dim);margin-bottom:12px">
-      Analisa todos os jogos do dia (ou só os que ainda vão começar) e mostra, <b>mercado por mercado</b>, os 10 jogos com a maior pontuação. Usa a mesma pontuação do TOP do dia (odds + histórico + mando de campo + xG) e, para Under/Over 2.5, a nota das Sugestões do dia.
+      Analisa todos os jogos do dia (ou só os que ainda vão começar) e mostra, <b>mercado por mercado</b>, os 10 jogos com a maior pontuação. Clique no mercado para ver só ele. Usa a mesma pontuação do TOP do dia (odds + histórico + mando de campo + xG) e, para Under/Over 2.5, a nota das Sugestões do dia.
     </p>
     <div class="linha c3">
       <div><label for="rk-data">Data</label><input type="date" id="rk-data"></div>
@@ -11833,7 +11833,7 @@ const RK_MERCADOS = [
 ];
 // mesmo rótulo que o TOP do dia usa para o ajuste de xG
 const RK_ROTULO_XG = { back_fav:'BACK FAVORITO', lay_zebra:'LAY ZEBRA', under35:'UNDER 3.5', over05:'OVER 0.5', over15:'OVER 1.5', btts:'AMBAS MARCAM' };
-let _rkListas = {}, _rkInfo = null, _rkRodando = false;
+let _rkListas = {}, _rkInfo = null, _rkRodando = false, _rkSel = '';
 window._rkStats = window._rkStats || {};
 
 function rkEsc(s){ return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
@@ -11955,8 +11955,12 @@ function rkRender(){
     $('rk-lista').innerHTML = '<div class="aviso">Nenhum jogo atingiu a nota mínima escolhida. Baixe a nota mínima ou amplie os jogos.</div>';
     return;
   }
-  $('rk-chips').innerHTML = mercados.map(m => `<button class="mini" onclick="rkIr('${m.id}')">${rkEsc(m.nome)} <b>${_rkListas[m.id].length}</b></button>`).join('');
-  $('rk-lista').innerHTML = mercados.map(m => {
+  if (!mercados.some(m => m.id === _rkSel)) _rkSel = mercados[0].id; // abre no primeiro mercado com jogos
+  $('rk-chips').innerHTML = mercados.map(m => {
+    const ativo = m.id === _rkSel;
+    return `<button class="mini" onclick="rkEscolher('${m.id}')" style="${ativo ? 'border-color:var(--amber);background:var(--amber);color:var(--pitch);font-weight:800' : ''}">${rkEsc(m.nome)} <b>${_rkListas[m.id].length}</b></button>`;
+  }).join('');
+  $('rk-lista').innerHTML = mercados.filter(m => m.id === _rkSel).map(m => {
     const linhas = _rkListas[m.id].map((x, i) => {
       const o = x.o;
       const idx = gradeJogos.indexOf(x.j) >= 0 ? gradeJogos.indexOf(x.j) : (gradeJogos.push(x.j) - 1);
@@ -11982,11 +11986,11 @@ function rkRender(){
         </div>
       </div>`;
     }).join('');
-    return `<div id="rk-m-${m.id}" style="margin-top:20px"><h3 style="margin-bottom:6px">${rkEsc(m.nome)} <span style="font-size:13px;font-weight:400;color:var(--chalk-dim)">— ${rkEsc(m.dica)}</span></h3>${linhas}</div>`;
+    return `<div id="rk-m-${m.id}" style="margin-top:10px"><h3 style="margin-bottom:6px">${rkEsc(m.nome)} <span style="font-size:13px;font-weight:400;color:var(--chalk-dim)">— ${rkEsc(m.dica)}</span></h3>${linhas}</div>`;
   }).join('') + '<p style="font-size:12.5px;color:var(--chalk-dim);margin-top:16px">A pontuação mostra a força do sinal estatístico, não é garantia de green. Antes de entrar, confira desfalques e notícias na ficha ou na análise completa e respeite a gestão de banca.</p>';
 }
-function rkIr(id){ const el = $('rk-m-' + id); if (el) el.scrollIntoView({ behavior:'smooth', block:'start' }); }
-window.rkIr = rkIr;
+function rkEscolher(id){ _rkSel = id; rkRender(); }
+window.rkEscolher = rkEscolher;
 function rkSalvar(mid, i, peguei, botao){
   const m = RK_MERCADOS.find(x => x.id === mid); const x = (_rkListas[mid] || [])[i];
   if (!m || !x || !m.salvar) return;
