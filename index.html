@@ -513,7 +513,7 @@
     <button data-aba="aovivo" class="menu-item-solo" title="Jogos acontecendo agora, com placar e minuto ao vivo.">🔴 Ao vivo</button>
 
     <div class="menu-grupo">
-      <div class="menu-grupo-titulo" onclick="toggleGrupo(this)">📋 Cadastros <span class="menu-seta">▾</span></div>
+      <div class="menu-grupo-titulo" onclick="toggleGrupo(this)">📋 Grade de Jogos <span class="menu-seta">▾</span></div>
       <div class="menu-grupo-itens">
         <button data-aba="grade" class="on" title="Todos os jogos do dia, agrupados por país e liga, com odds.">📅 Grade do dia</button>
         <button data-aba="principais" title="Só os jogos das ligas que você marcou como principais.">⭐ Ligas Principais</button>
@@ -523,7 +523,7 @@
     </div>
 
     <div class="menu-grupo fechado">
-      <div class="menu-grupo-titulo" onclick="toggleGrupo(this)">🔬 Análises <span class="menu-seta">▾</span></div>
+      <div class="menu-grupo-titulo" onclick="toggleGrupo(this)">🔬 Estatísticas <span class="menu-seta">▾</span></div>
       <div class="menu-grupo-itens">
         <button data-aba="scanner" title="Analisa um confronto: digite os dois times e veja o semáforo de mercados.">🎯 Scanner de mercados</button>
         <button data-aba="rodada" title="Análise Poisson de todos os jogos de uma rodada, com probabilidades de placar.">🏆 Análise da rodada</button>
@@ -626,6 +626,13 @@
           <option value="ocorrer">Jogos para ocorrer</option>
           <option value="aovivo">Em andamento</option>
         </select></div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:10px">
+      <div><label for="grade-agrupar">Ver por</label>
+        <select id="grade-agrupar"><option value="campeonato">Campeonato</option><option value="hora">🕐 Horário</option></select></div>
+      <div><label for="grade-hora-de">Horário livre: das</label><input type="time" id="grade-hora-de" style="width:auto"></div>
+      <div><label for="grade-hora-ate">até</label><input type="time" id="grade-hora-ate" style="width:auto"></div>
+      <button class="mini" id="grade-hora-limpar" type="button">Limpar horário</button>
     </div>
     <div class="linha" style="grid-template-columns:auto 1fr;align-items:center;gap:8px;margin-bottom:6px">
       <input type="checkbox" id="grade-base" style="width:auto">
@@ -1040,6 +1047,13 @@
         <option value="flexivel">Flexível (odd ≤1.80 · marca 75% · sofre 65%)</option>
       </select>
     </label>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:8px 0 10px">
+      <div><label for="su-ordem">Ver sugestões por</label>
+        <select id="su-ordem" style="width:auto"><option value="nota">⭐ Melhor nota (top 10)</option><option value="hora">🕐 Horário (todas, em ordem de hora)</option></select></div>
+      <div><label for="su-hora-de">Horário livre: das</label><input type="time" id="su-hora-de" style="width:auto"></div>
+      <div><label for="su-hora-ate">até</label><input type="time" id="su-hora-ate" style="width:auto"></div>
+      <button class="mini" id="su-hora-limpar" type="button">Limpar horário</button>
+    </div>
     <div id="su-aviso"></div>
     <div id="su-lista"></div>
     <div id="su-rankings" style="margin-top:18px"></div>
@@ -1446,6 +1460,7 @@
 
     <div class="tabela-scroll"><table class="comp" style="font-size:13px">
       <tr><th style="text-align:center;white-space:nowrap">Versão</th><th style="text-align:left">O que mudou</th></tr>
+      <tr><td class="valor" style="text-align:center"><b>v5.18</b></td><td>Menus renomeados (<b>Grade de Jogos</b> e <b>Estatísticas</b>). Grade do dia e Sugestões do dia ganharam <b>ver por horário</b> e uma janela de <b>horário livre</b> (das … até …).</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.17</b></td><td>Nova aba <b>🏅 Ranking do dia</b> no grupo Trader: analisa todos os jogos (ou só os que ainda vão começar) e mostra os <b>10 melhores de cada mercado</b> de uma vez, com botões Peguei e Salvar.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.16</b></td><td><b>Grade e odds automáticas.</b> Todo dia às 5h (Bahia) uma rotina grava a grade e as odds no banco; ao abrir o site, a <b>Grade do dia</b> e os <b>Favoritos</b> já aparecem carregados. O botão <b>🔄 Atualizar odds</b> busca as odds mais recentes quando você quiser.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.04</b></td><td>Agora o <b>card inteiro abre a ficha</b> do jogo nas abas <b>⭐ Notas</b>, <b>🔟 Aposta Nota 10</b> e <b>💡 Sugestões do dia</b> — antes só o nome era clicável, num alvo pequeno. O card destaca ao passar o mouse e mostra "abrir ficha ›". Os botões de salvar, remover e "Peguei" continuam funcionando sem abrir a ficha. Além disso, quando o jogo não está mais na grade em memória, o sistema <b>busca o jogo no banco</b> (tolerando acentos e variações de nome) para a ficha abrir completa — com escudos, odds e estatísticas — em vez de abrir só com os nomes.</td></tr>
@@ -2085,7 +2100,7 @@ function filtraPrincipais(jogos, checkboxId){
 // ==========================================================
 // CONFIGURAÇÃO — preencha com os dados do SEU projeto Supabase
 // ==========================================================
-const APP_VERSAO = "v5.17";
+const APP_VERSAO = "v5.18";
 const SUPABASE_URL = "https://numdfazhxvykfemnvtxf.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_bGpo0XBNosRx9H4vwvPvvA_uPQL6Nph";
 const EDGE_URL = SUPABASE_URL + "/functions/v1/scanner";
@@ -2404,6 +2419,8 @@ if ($('btn-gerenciar-ligas')) $('btn-gerenciar-ligas').addEventListener('click',
 $('grade-liga').addEventListener('change', desenharGrade);
 $('grade-time').addEventListener('input', desenharGrade);
 if ($('grade-status')) $('grade-status').addEventListener('change', desenharGrade);
+['grade-agrupar','grade-hora-de','grade-hora-ate'].forEach(id => { if ($(id)){ $(id).addEventListener('change', desenharGrade); $(id).addEventListener('input', desenharGrade); } });
+if ($('grade-hora-limpar')) $('grade-hora-limpar').addEventListener('click', () => { $('grade-hora-de').value=''; $('grade-hora-ate').value=''; desenharGrade(); });
 document.addEventListener('change', e => { if (e.target?.id === 'grade-base' || e.target?.id === 'grade-obscura' || e.target?.id === 'grade-so-fav' || e.target?.id === 'grade-principais'){ desenharGrade();
   const ligas = [...new Set(semBase(gradeJogos).map(j => j.liga))].sort();
   $('grade-liga').innerHTML = '<option value="">Todos</option>' + ligas.map(l => `<option>${l}</option>`).join('');
@@ -2483,6 +2500,7 @@ function desenharGrade(){
   const aVir = s => ['NS','TBD','PST'].includes(s);
   const vivo = s => ['1H','2H','HT','ET','P','BT','LIVE','INT'].includes(s);
   const soPrincipais = $('grade-principais') && $('grade-principais').checked;
+  const horaDe = $('grade-hora-de') ? $('grade-hora-de').value : '', horaAte = $('grade-hora-ate') ? $('grade-hora-ate').value : '';
   const lista = semBase(gradeJogos).filter(j =>
     (!liga || j.liga === liga) &&
     (!soPrincipais || ehLigaPrincipal(j)) &&
@@ -2490,8 +2508,32 @@ function desenharGrade(){
     (!status ||
       (status==='ocorridos' && encerrado(j.status)) ||
       (status==='ocorrer' && aVir(j.status)) ||
-      (status==='aovivo' && vivo(j.status)))
+      (status==='aovivo' && vivo(j.status))) &&
+    (!horaDe || (j.hora||'') >= horaDe) &&
+    (!horaAte || (j.hora||'') <= horaAte)
   );
+  if ($('grade-agrupar') && $('grade-agrupar').value === 'hora'){
+    const porHora = {};
+    lista.forEach(j => { const h = (j.hora||'').slice(0,2) || '??'; (porHora[h] = porHora[h] || []).push(j); });
+    const cabH = '<tr><th>Hora</th><th>Campeonato</th><th>Mandante</th><th>Placar</th><th>Visitante</th><th>1 · X · 2</th><th>O/U 2.5</th><th>Status</th></tr>';
+    $('grade-grupos').innerHTML = Object.keys(porHora).sort().map(h => {
+      const linhasH = porHora[h].sort((a,b) => String(a.hora).localeCompare(String(b.hora)) || String(a.liga).localeCompare(String(b.liga))).map(j => {
+        const o = oddsMap[j.fixture_id];
+        const c1x2 = o?.odd_home ? `${fmtOdd(o.odd_home)} · ${fmtOdd(o.odd_draw)} · ${fmtOdd(o.odd_away)}` : '—';
+        const cou = o?.odd_over25 ? `O ${fmtOdd(o.odd_over25)} / U ${fmtOdd(o.odd_under25)}` : '—';
+        return `<tr class="clicavel" onclick="fichaJogo(${gradeJogos.indexOf(j)})">
+          <td>${j.hora||''}</td><td style="font-size:12px;color:var(--chalk-dim)">${j.pais ?? ''} — ${j.liga ?? ''}</td><td><b>${j.mandante}</b></td><td>${j.placar||'-'}</td><td><b>${j.visitante}</b></td>
+          <td style="white-space:nowrap;font-family:'IBM Plex Mono',monospace;font-size:12px">${c1x2}</td>
+          <td style="white-space:nowrap;font-family:'IBM Plex Mono',monospace;font-size:12px">${cou}</td>
+          <td>${j.status||''}</td></tr>`;
+      }).join('');
+      return `<details class="grupo" open>
+        <summary><span>🕐 ${h}h</span><span class="badge">${porHora[h].length}</span></summary>
+        <div class="tabela-scroll" style="padding:0 10px 10px"><table>${cabH}${linhasH}</table></div>
+      </details>`;
+    }).join('') || '<p class="msg-vazia">Nenhum jogo nos filtros atuais.</p>';
+    return;
+  }
   const grupos = {};
   lista.forEach(j => {
     const chave = `${j.pais ?? '?'} — ${j.liga ?? '?'}`;
@@ -6426,6 +6468,33 @@ function confereMercadoMultipla(p, gm, gv){
   return null;
 }
 
+// lista de sugestões: top 10 por nota OU todas em ordem de horário (com janela de horário livre)
+function renderSugestoesLista(){
+  const base = window._sugNota || [];
+  if (!base.length || !window._sugCardFn) return;
+  const de = $('su-hora-de') ? $('su-hora-de').value : '', ate = $('su-hora-ate') ? $('su-hora-ate').value : '';
+  const lista = base.filter(s => (!de || (s.j.hora||'') >= de) && (!ate || (s.j.hora||'') <= ate));
+  const modo = $('su-ordem') ? $('su-ordem').value : 'nota';
+  const fn = window._sugCardFn;
+  let html;
+  if (!lista.length){
+    html = '<div class="aviso">Nenhuma sugestão neste horário. Amplie a janela ou limpe o horário.</div>';
+  } else if (modo === 'hora'){
+    const grupos = {};
+    lista.forEach(s => { const h = (s.j.hora||'').slice(0,2) || '??'; (grupos[h] = grupos[h] || []).push(s); });
+    html = Object.keys(grupos).sort().map(h => {
+      const arr = grupos[h].sort((a,c) => String(a.j.hora).localeCompare(String(c.j.hora)) || c.nota - a.nota);
+      return `<h3 style="margin:18px 0 6px">🕐 ${h}h <span style="font-size:13px;font-weight:400;color:var(--chalk-dim)">— ${arr.length} sugestão(ões)</span></h3><div class="semaforo">${arr.map(fn).join('')}</div>`;
+    }).join('');
+  } else {
+    html = '<div class="semaforo">' + lista.slice(0,10).map(fn).join('') + '</div>';
+  }
+  $('su-lista').innerHTML = html + (window._sugRodape || '');
+}
+window.renderSugestoesLista = renderSugestoesLista;
+['su-ordem','su-hora-de','su-hora-ate'].forEach(id => { if ($(id)){ $(id).addEventListener('change', renderSugestoesLista); $(id).addEventListener('input', renderSugestoesLista); } });
+if ($('su-hora-limpar')) $('su-hora-limpar').addEventListener('click', () => { $('su-hora-de').value=''; $('su-hora-ate').value=''; renderSugestoesLista(); });
+
 async function gerarSugestoes(){
   const b = $('btn-sugestoes'); b.disabled = true;
   const data = $('su-data').value;
@@ -6517,7 +6586,7 @@ async function gerarSugestoes(){
       aviso($('su-aviso'), `Nenhum jogo atingiu a nota mínima ${corte} hoje. Dia fraco é dia de proteger banca.`, 'erro');
     } else {
       aviso($('su-aviso'), `✅ ${sugestoes.length} sugestão(ões) acima da nota ${corte}.`);
-      $('su-lista').innerHTML = '<div class="semaforo">' + sugestoes.slice(0,10).map(s => `
+      window._sugCardFn = s => `
         <div class="mercado verde n10-card" onclick="fichaJogo(${gradeJogos.indexOf(s.j) >= 0 ? gradeJogos.indexOf(s.j) : (gradeJogos.push(s.j)-1)})" title="Abrir a ficha completa deste jogo">
           <div class="nome">${s.j.mandante} x ${s.j.visitante}${seloAoVivo(s.j.fixture_id)} <span class="n10-abrir">abrir ficha ›</span></div>
           <div class="sinal">● ${s.mercado} — NOTA ${s.nota.toFixed(1)}</div>
@@ -6559,8 +6628,10 @@ async function gerarSugestoes(){
             <button class="mini" onclick="event.stopPropagation();salvarSugestao('${s.j.mandante.replace(/'/g,String.fromCharCode(92,39))}','${s.j.visitante.replace(/'/g,String.fromCharCode(92,39))}','${((s.j.pais?s.j.pais+' — ':'')+(s.j.liga||'')).replace(/'/g,String.fromCharCode(92,39))}','${s.mercado}',${s.nota.toFixed(1)},'${s.motivo.replace(/'/g,String.fromCharCode(92,39)).replace(/&quot;/g,'')}', this, '${s.j.hora||''}', '${s.j.data_jogo||$('su-data').value||''}', ${s.j.fixture_id||'null'})">💾 Salvar no histórico</button>
             <button class="mini" style="border-color:var(--green);color:var(--green)" onclick="event.stopPropagation();salvarSugestao('${s.j.mandante.replace(/'/g,String.fromCharCode(92,39))}','${s.j.visitante.replace(/'/g,String.fromCharCode(92,39))}','${((s.j.pais?s.j.pais+' — ':'')+(s.j.liga||'')).replace(/'/g,String.fromCharCode(92,39))}','${s.mercado}',${s.nota.toFixed(1)},'${s.motivo.replace(/'/g,String.fromCharCode(92,39)).replace(/&quot;/g,'')}', this, '${s.j.hora||''}', '${s.j.data_jogo||$('su-data').value||''}', ${s.j.fixture_id||'null'}, true)">✅ Peguei</button>
           </div>
-        </div>`).join('') + '</div>' +
-        '<p style="font-size:12.5px;color:var(--chalk-dim);margin-top:12px">Nota = convergência entre odds e histórico. Antes de operar: 🧠 análise completa (desfalques, técnico novo, crise mudam tudo) e conferir a odd na exchange.</p>';
+        </div>`;
+      window._sugNota = sugestoes;
+      window._sugRodape = '<p style="font-size:12.5px;color:var(--chalk-dim);margin-top:12px">Nota = convergência entre odds e histórico. Antes de operar: 🧠 análise completa (desfalques, técnico novo, crise mudam tudo) e conferir a odd na exchange.</p>';
+      renderSugestoesLista();
     }
   } catch(e){ aviso($('su-aviso'), 'Falha: ' + e.message, 'erro'); }
   finally{ b.disabled = false; }
