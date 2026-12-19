@@ -542,6 +542,7 @@
     <div class="menu-grupo fechado">
       <div class="menu-grupo-titulo" onclick="toggleGrupo(this)">📈 Trader <span class="menu-seta">▾</span></div>
       <div class="menu-grupo-itens">
+        <button data-aba="ranking" title="Os 10 melhores jogos de CADA mercado do dia, de uma vez só, para você escolher onde apostar.">🏅 Ranking do dia</button>
         <button data-aba="sugestoes" title="O funil do dia: cruza odds e histórico e sugere os melhores jogos, com nota e mercado.">💡 Sugestões do dia</button>
         <button data-aba="topdia" title="Os 10 melhores jogos do dia pontuados por mercado (Back favorito, Under 3.5, lays).">🏆 TOP do dia</button>
         <button data-aba="metodo0x0" title="Times que vêm de 0x0 (1 ou 2 seguidos) — tendência de estourar e voltar a marcar gols.">🎯 Método 0x0</button>
@@ -1045,6 +1046,38 @@
   </section>
 
   <!-- ================= TOP DO DIA ================= -->
+  <section id="aba-ranking">
+    <h2>🏅 Ranking do dia — os 10 melhores jogos de cada mercado</h2>
+    <p style="font-size:14px;color:var(--chalk-dim);margin-bottom:12px">
+      Analisa todos os jogos do dia (ou só os que ainda vão começar) e mostra, <b>mercado por mercado</b>, os 10 jogos com a maior pontuação. Usa a mesma pontuação do TOP do dia (odds + histórico + mando de campo + xG) e, para Under/Over 2.5, a nota das Sugestões do dia.
+    </p>
+    <div class="linha c3">
+      <div><label for="rk-data">Data</label><input type="date" id="rk-data"></div>
+      <div><label for="rk-situacao">Quais jogos</label>
+        <select id="rk-situacao">
+          <option value="ocorrer">⏭️ A partir de agora (só os que vão começar)</option>
+          <option value="vivo_ocorrer">🔴 Ao vivo + a ocorrer</option>
+          <option value="todos">📅 Todos do dia</option>
+        </select></div>
+      <div><label for="rk-limite">Máximo de jogos analisados</label>
+        <select id="rk-limite"><option value="60">60 (mais rápido)</option><option value="100" selected>100</option><option value="150">150</option><option value="250">250 (mais lento)</option></select></div>
+    </div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:10px 0">
+      <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--chalk-dim);cursor:pointer"><input type="checkbox" id="rk-favoritas" style="width:auto"> Só minhas ligas favoritas</label>
+      <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--chalk-dim);cursor:pointer"><input type="checkbox" id="rk-principais" style="width:auto"> ⭐ Só minhas ligas principais</label>
+      <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--chalk-dim)">Nota mínima:
+        <select id="rk-min" style="width:auto;padding:6px 10px"><option value="0">sem mínimo</option><option value="60">60</option><option value="70">70</option><option value="80">80</option></select></label>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+      <button class="acao" id="btn-ranking">🏅 Gerar ranking</button>
+      <button class="mini" id="btn-ranking-zero" title="Esquece o que já foi analisado e busca tudo de novo">🔄 Recarregar do zero</button>
+      <span id="rk-status" style="font-size:13px;color:var(--chalk-dim)"></span>
+    </div>
+    <div id="rk-aviso"></div>
+    <div id="rk-chips" style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0"></div>
+    <div id="rk-lista"></div>
+  </section>
+
   <section id="aba-topdia">
     <h2>🏆 TOP do dia — os 10 melhores jogos por mercado</h2>
     <p style="font-size:14px;color:var(--chalk-dim);margin-bottom:12px">
@@ -1413,6 +1446,7 @@
 
     <div class="tabela-scroll"><table class="comp" style="font-size:13px">
       <tr><th style="text-align:center;white-space:nowrap">Versão</th><th style="text-align:left">O que mudou</th></tr>
+      <tr><td class="valor" style="text-align:center"><b>v5.17</b></td><td>Nova aba <b>🏅 Ranking do dia</b> no grupo Trader: analisa todos os jogos (ou só os que ainda vão começar) e mostra os <b>10 melhores de cada mercado</b> de uma vez, com botões Peguei e Salvar.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.16</b></td><td><b>Grade e odds automáticas.</b> Todo dia às 5h (Bahia) uma rotina grava a grade e as odds no banco; ao abrir o site, a <b>Grade do dia</b> e os <b>Favoritos</b> já aparecem carregados. O botão <b>🔄 Atualizar odds</b> busca as odds mais recentes quando você quiser.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.04</b></td><td>Agora o <b>card inteiro abre a ficha</b> do jogo nas abas <b>⭐ Notas</b>, <b>🔟 Aposta Nota 10</b> e <b>💡 Sugestões do dia</b> — antes só o nome era clicável, num alvo pequeno. O card destaca ao passar o mouse e mostra "abrir ficha ›". Os botões de salvar, remover e "Peguei" continuam funcionando sem abrir a ficha. Além disso, quando o jogo não está mais na grade em memória, o sistema <b>busca o jogo no banco</b> (tolerando acentos e variações de nome) para a ficha abrir completa — com escudos, odds e estatísticas — em vez de abrir só com os nomes.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.03</b></td><td>Em <b>Favoritos do dia</b> agora você escolhe <b>🗂️ Cards</b> ou <b>📋 Lista</b>. A lista voltou no formato de tabela compacta, mas melhor que a original: traz a probabilidade implícita ao lado da odd e uma coluna de margem da casa. A escolha fica salva no navegador.</td></tr>
@@ -2051,7 +2085,7 @@ function filtraPrincipais(jogos, checkboxId){
 // ==========================================================
 // CONFIGURAÇÃO — preencha com os dados do SEU projeto Supabase
 // ==========================================================
-const APP_VERSAO = "v5.16";
+const APP_VERSAO = "v5.17";
 const SUPABASE_URL = "https://numdfazhxvykfemnvtxf.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_bGpo0XBNosRx9H4vwvPvvA_uPQL6Nph";
 const EDGE_URL = SUPABASE_URL + "/functions/v1/scanner";
@@ -11777,6 +11811,192 @@ function formatarForma(f){
 // expira sozinha. Sem senha no código-fonte.
 // ==========================================================
 let _usuarioAtual = null;
+
+// ==========================================================
+// RANKING DO DIA (v5.17) — 10 melhores jogos de CADA mercado
+// ==========================================================
+const RK_MERCADOS = [
+  { id:'back_fav',     nome:'Back Favorito',          dica:'Apostar no favorito para vencer',          salvar:'BACK FAVORITO' },
+  { id:'over05',       nome:'Over 0.5',               dica:'Sai pelo menos 1 gol',                      salvar:'OVER 0.5' },
+  { id:'over15',       nome:'Over 1.5',               dica:'Saem pelo menos 2 gols',                    salvar:'OVER 1.5' },
+  { id:'over25',       nome:'Over 2.5',               dica:'Saem 3 gols ou mais',                       salvar:'OVER 2.5', sug:'OVER 2.5' },
+  { id:'under25',      nome:'Under 2.5',              dica:'No máximo 2 gols',                          salvar:'UNDER 2.5', sug:'UNDER 2.5' },
+  { id:'under35',      nome:'Under 3.5',              dica:'No máximo 3 gols',                          salvar:'UNDER 3.5' },
+  { id:'btts',         nome:'Ambos Marcam',           dica:'As duas equipes marcam',                    salvar:'BTTS' },
+  { id:'lay01',        nome:'Lay 0x1',                dica:'Contra o placar exato 0x1',                 salvar:'LAY 0x1' },
+  { id:'lay10',        nome:'Lay 1x0',                dica:'Contra o placar exato 1x0',                 salvar:'LAY 1x0' },
+  { id:'lay01_mf',     nome:'Lay 0x1 Muito Favorito', dica:'Mandante muito favorito, 0x1 raríssimo',    salvar:null },
+  { id:'lay10_mf',     nome:'Lay 1x0 Muito Favorito', dica:'Visitante muito favorito, 1x0 raríssimo',   salvar:null },
+  { id:'lay_zebra',    nome:'Lay Zebra',              dica:'Contra o azarão vencer',                    salvar:'LAY ZEBRA' },
+  { id:'lay_gol_mand', nome:'Lay Goleada Mandante',   dica:'Contra o mandante golear (4+ e vencer)',    salvar:'LAY GOLEADA MANDANTE' },
+  { id:'lay_gol_vis',  nome:'Lay Goleada Visitante',  dica:'Contra o visitante golear (4+ e vencer)',   salvar:'LAY GOLEADA VISITANTE' },
+];
+// mesmo rótulo que o TOP do dia usa para o ajuste de xG
+const RK_ROTULO_XG = { back_fav:'BACK FAVORITO', lay_zebra:'LAY ZEBRA', under35:'UNDER 3.5', over05:'OVER 0.5', over15:'OVER 1.5', btts:'AMBAS MARCAM' };
+let _rkListas = {}, _rkInfo = null, _rkRodando = false;
+window._rkStats = window._rkStats || {};
+
+function rkEsc(s){ return String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function rkTempo(j){
+  const [h,m] = (j.hora||'').split(':').map(Number);
+  if (isNaN(h)) return j.hora || '';
+  const a = new Date(new Date().toLocaleString('en-US', { timeZone:'America/Bahia' }));
+  const diff = h*60 + (m||0) - (a.getHours()*60 + a.getMinutes());
+  if (_aoVivoMapa && j.fixture_id && _aoVivoMapa[j.fixture_id]) return `${j.hora} · em andamento`;
+  if (diff > 90) return `${j.hora} · em ${Math.floor(diff/60)}h${String(diff%60).padStart(2,'0')}`;
+  if (diff > 0) return `${j.hora} · em ${diff} min`;
+  return `${j.hora} · já começou`;
+}
+
+async function gerarRanking(){
+  if (_rkRodando) return;
+  _rkRodando = true;
+  const b = $('btn-ranking'); b.disabled = true;
+  aviso($('rk-aviso'), ''); $('rk-lista').innerHTML = ''; $('rk-chips').innerHTML = '';
+  const data = $('rk-data').value || hojeISO();
+  const situ = $('rk-situacao').value;
+  const limite = parseInt($('rk-limite').value) || 100;
+  const minNota = parseInt($('rk-min').value) || 0;
+  try{
+    $('rk-status').textContent = '⏳ Carregando a grade…';
+    await atualizarMapaAoVivo();
+    const querVivo = (situ === 'vivo_ocorrer' || situ === 'todos');
+    const rg = await chamarEdge(querVivo ? { acao:'grade', data, forcar:1 } : { acao:'grade', data });
+    await carregarOddsMapa(data);
+    let jogos = (rg.jogos ?? []).filter(j => jogoValido(j) && j.mandante_id && j.visitante_id);
+    jogos = filtraPrincipais(filtraFavoritas(filtraSituacao(jogos, 'rk-situacao'), 'rk-favoritas'), 'rk-principais');
+    const semOdds = jogos.filter(j => !oddsMap[j.fixture_id]?.odd_home).length;
+    let comOdds = jogos.filter(j => oddsMap[j.fixture_id]?.odd_home);
+    if (!comOdds.length){
+      $('rk-status').textContent = '';
+      aviso($('rk-aviso'), jogos.length
+        ? `Há ${jogos.length} jogo(s) no filtro, mas nenhum com odds no banco. Vá em Favoritos do dia e clique em 🔄 Atualizar odds, depois gere o ranking de novo.`
+        : 'Nenhum jogo encontrado para esta data e filtro. Tente "Todos do dia" ou outra data.', 'erro');
+      return;
+    }
+    let cortados = 0;
+    if (comOdds.length > limite){
+      const fav = (typeof getLigasFav === 'function') ? getLigasFav() : [];
+      if (fav.length){
+        const norm = s => (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+        const ehFav = j => { const nome = norm(`${j.pais} — ${j.liga}`); return fav.some(f => { const [p,l] = f.split('—').map(x => norm(x)); return nome.includes(p.trim()) && (!l || nome.includes(l.trim())); }); };
+        comOdds = [...comOdds].sort((a,c) => (ehFav(c)?1:0) - (ehFav(a)?1:0));
+      }
+      cortados = comOdds.length - limite;
+      comOdds = comOdds.slice(0, limite);
+    }
+    // histórico de cada time: só busca o que ainda não foi analisado nesta sessão
+    const faltam = comOdds.filter(j => !window._rkStats[j.fixture_id]);
+    for (let i = 0; i < faltam.length; i += 8){
+      $('rk-status').textContent = `⏳ Analisando histórico ${Math.min(i+8, faltam.length)}/${faltam.length}…`;
+      const leva = faltam.slice(i, i+8);
+      await preloadStatsTimes(leva.flatMap(j => [j.mandante_id, j.visitante_id]));
+      await Promise.all(leva.map(async j => {
+        try{
+          const [em, ev] = await Promise.all([
+            estatisticasComCache(j.mandante, j.mandante_id, false),
+            estatisticasComCache(j.visitante, j.visitante_id, false),
+          ]);
+          if (em && ev) window._rkStats[j.fixture_id] = { em, ev, nm: em._nome || j.mandante, nv: ev._nome || j.visitante };
+        }catch(_){ }
+      }));
+    }
+    // pontua todos os mercados (local, instantâneo)
+    $('rk-status').textContent = '⏳ Montando o ranking…';
+    const clamp = x => Math.max(0, Math.min(100, Math.round(x)));
+    const listas = {}; RK_MERCADOS.forEach(m => listas[m.id] = []);
+    let analisados = 0;
+    comOdds.forEach(j => {
+      const st = window._rkStats[j.fixture_id]; if (!st) return;
+      analisados++;
+      const o = oddsMap[j.fixture_id];
+      const favMand = (o.odd_home ?? 99) <= (o.odd_away ?? 99);
+      let notasSug = null;
+      RK_MERCADOS.forEach(m => {
+        let nota = null;
+        if (m.sug){
+          if (!notasSug){ try{ notasSug = pontuarJogo({ j, o, em:st.em, ev:st.ev, nm:st.nm, nv:st.nv }, true) || []; }catch(_){ notasSug = []; } }
+          const nt = notasSug.find(n => String(n.mercado).toUpperCase().trim() === m.sug);
+          if (nt) nota = clamp(nt.nota * 10);
+        } else {
+          nota = pontuarTD(m.id, o, st.em, st.ev);
+          if (nota != null){
+            const rot = RK_ROTULO_XG[m.id] || String(m.id).toUpperCase();
+            const ax = ajusteXg(rot, st.em?._xg, st.ev?._xg, st.em, st.ev, favMand);
+            if (ax.delta) nota = clamp(nota + ax.delta*10);
+          }
+        }
+        if (nota != null && nota >= minNota) listas[m.id].push({ j, st, nota, o });
+      });
+    });
+    RK_MERCADOS.forEach(m => { listas[m.id].sort((a,c) => c.nota - a.nota); listas[m.id] = listas[m.id].slice(0, 10); });
+    _rkListas = listas;
+    _rkInfo = { data, analisados, semOdds, cortados, ts: Date.now() };
+    $('rk-status').textContent = '';
+    rkRender();
+    try{ atualizarCota(); }catch(_){ }
+  }catch(e){
+    $('rk-status').textContent = '';
+    aviso($('rk-aviso'), 'Falha: ' + e.message, 'erro');
+  }finally{
+    _rkRodando = false; b.disabled = false;
+  }
+}
+
+function rkRender(){
+  const cor = n => n >= 75 ? 'var(--green)' : n >= 55 ? 'var(--amber)' : 'var(--red)';
+  const mercados = RK_MERCADOS.filter(m => (_rkListas[m.id] || []).length);
+  const hh = _rkInfo ? new Date(_rkInfo.ts).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit', timeZone:'America/Bahia' }) : '';
+  let info = _rkInfo ? `✅ ${_rkInfo.analisados} jogos analisados às ${hh}` : '';
+  if (_rkInfo && _rkInfo.semOdds) info += ` · ${_rkInfo.semOdds} sem odds ficaram de fora`;
+  if (_rkInfo && _rkInfo.cortados) info += ` · ${_rkInfo.cortados} cortados pelo limite`;
+  aviso($('rk-aviso'), info);
+  if (!mercados.length){
+    $('rk-lista').innerHTML = '<div class="aviso">Nenhum jogo atingiu a nota mínima escolhida. Baixe a nota mínima ou amplie os jogos.</div>';
+    return;
+  }
+  $('rk-chips').innerHTML = mercados.map(m => `<button class="mini" onclick="rkIr('${m.id}')">${rkEsc(m.nome)} <b>${_rkListas[m.id].length}</b></button>`).join('');
+  $('rk-lista').innerHTML = mercados.map(m => {
+    const linhas = _rkListas[m.id].map((x, i) => {
+      const o = x.o;
+      const idx = gradeJogos.indexOf(x.j) >= 0 ? gradeJogos.indexOf(x.j) : (gradeJogos.push(x.j) - 1);
+      const favCasa = (o.odd_home ?? 99) <= (o.odd_away ?? 99);
+      const odds = `<span style="color:var(--chalk-dim);font-size:12px">Odds: <b style="color:var(--chalk)">${fmtOdd(o.odd_home)}</b> · ${fmtOdd(o.odd_draw)} · <b style="color:var(--chalk)">${fmtOdd(o.odd_away)}</b> | fav: ${rkEsc(favCasa ? x.st.nm : x.st.nv)}</span>`;
+      const botoes = m.salvar ? `
+        <button class="mini" style="border-color:var(--green);color:var(--green)" onclick="event.stopPropagation();rkSalvar('${m.id}',${i},true,this)">✅ Peguei</button>
+        <button class="mini" onclick="event.stopPropagation();rkSalvar('${m.id}',${i},false,this)">💾 Salvar</button>` : '';
+      return `<div class="mercado" style="border-left-color:${cor(x.nota)};display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <div style="flex:1;min-width:0">
+          <div class="nome" style="font-size:16px;cursor:pointer" onclick="fichaJogo(${idx})">${i+1}. ${rkEsc(x.st.nm)} x ${rkEsc(x.st.nv)}${seloAoVivo(x.j.fixture_id)}</div>
+          <div class="porque">⏱️ ${rkEsc(rkTempo(x.j))} · ${rkEsc(x.j.pais || '')} — ${rkEsc(x.j.liga || '')}</div>
+          <div style="margin-top:2px">${odds}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+            <button class="mini" onclick="event.stopPropagation();fichaJogo(${idx})">🔎 Ficha</button>
+            <button class="mini" style="border-color:var(--amber);color:var(--amber)" onclick="event.stopPropagation();abrirAnaliseCompleta(${idx})">🔬 Análise completa</button>
+            ${botoes}
+          </div>
+        </div>
+        <div style="text-align:center;min-width:64px">
+          <div style="font-family:'Saira Condensed',sans-serif;font-size:30px;font-weight:800;color:${cor(x.nota)}">${x.nota}</div>
+          <div style="font-size:10px;color:var(--chalk-dim);font-family:'IBM Plex Mono',monospace">PONTOS</div>
+        </div>
+      </div>`;
+    }).join('');
+    return `<div id="rk-m-${m.id}" style="margin-top:20px"><h3 style="margin-bottom:6px">${rkEsc(m.nome)} <span style="font-size:13px;font-weight:400;color:var(--chalk-dim)">— ${rkEsc(m.dica)}</span></h3>${linhas}</div>`;
+  }).join('') + '<p style="font-size:12.5px;color:var(--chalk-dim);margin-top:16px">A pontuação mostra a força do sinal estatístico, não é garantia de green. Antes de entrar, confira desfalques e notícias na ficha ou na análise completa e respeite a gestão de banca.</p>';
+}
+function rkIr(id){ const el = $('rk-m-' + id); if (el) el.scrollIntoView({ behavior:'smooth', block:'start' }); }
+window.rkIr = rkIr;
+function rkSalvar(mid, i, peguei, botao){
+  const m = RK_MERCADOS.find(x => x.id === mid); const x = (_rkListas[mid] || [])[i];
+  if (!m || !x || !m.salvar) return;
+  const liga = (x.j.pais ? x.j.pais + ' — ' : '') + (x.j.liga || '');
+  salvarSugestao(x.st.nm, x.st.nv, liga, m.salvar, +(x.nota/10).toFixed(1), `Ranking ${m.nome}: ${x.nota} pontos`, botao, x.j.hora || '', x.j.data_jogo || ($('rk-data').value || ''), x.j.fixture_id || null, peguei);
+}
+window.rkSalvar = rkSalvar;
+$('rk-data').value = hojeISO();
+$('btn-ranking').addEventListener('click', gerarRanking);
+$('btn-ranking-zero').addEventListener('click', () => { window._rkStats = {}; gerarRanking(); });
 
 async function iniciarSessao(){
   try{
