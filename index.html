@@ -1502,6 +1502,7 @@
 
     <div class="tabela-scroll"><table class="comp" style="font-size:13px">
       <tr><th style="text-align:center;white-space:nowrap">Versão</th><th style="text-align:left">O que mudou</th></tr>
+      <tr><td class="valor" style="text-align:center"><b>v5.25</b></td><td><b>Salvamento automático das sugestões geradas</b> no Histórico de sugestões (opção ligada por padrão, com caixa para desligar). Depois é só abrir o Histórico e clicar em Atualizar resultados para ver green/red.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.24</b></td><td><b>Botão ✅ Conferir resultados nas abas de sugestões</b> (Trader e Punter): marca GREEN/RED em cada sugestão dos jogos encerrados, com resumo de acertos. Também filtro por horário nas abas Punter.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.23</b></td><td><b>Filtro por horário em todas as abas de sugestões</b>: Top do dia, Ranking, Método 0x0, Tendência de gols, Alavancagem e Nota 10 (horário livre de/até e ordenar por horário).</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.22</b></td><td><b>Rankings por mercado com horário livre</b>: filtro de/até e ordenação por horário, mantendo o mercado aberto.</td></tr>
@@ -2148,7 +2149,7 @@ function filtraPrincipais(jogos, checkboxId){
 // ==========================================================
 // CONFIGURAÇÃO — preencha com os dados do SEU projeto Supabase
 // ==========================================================
-const APP_VERSAO = "v5.24";
+const APP_VERSAO = "v5.25";
 const SUPABASE_URL = "https://numdfazhxvykfemnvtxf.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_bGpo0XBNosRx9H4vwvPvvA_uPQL6Nph";
 const EDGE_URL = SUPABASE_URL + "/functions/v1/scanner";
@@ -6026,7 +6027,7 @@ async function salvarSugestao(mandante, visitante, liga, mercado, nota, motivo, 
     const { data: existentes } = await q.limit(1);
     if (existentes?.length){
       if (botao){ botao.textContent = '⚠️ já salvo'; botao.disabled = true; }
-      return;
+      return 'dup';
     }
   }catch(_){ /* se a checagem falhar, segue e tenta salvar */ }
 
@@ -6036,11 +6037,14 @@ async function salvarSugestao(mandante, visitante, liga, mercado, nota, motivo, 
     delete reg.fixture_id;
     ({ error } = await db.from('analises').insert(reg));
   }
-  if (error){ if (botao) botao.textContent = '❌ erro'; return; }
+  if (error){ if (botao) botao.textContent = '❌ erro'; return 'erro'; }
   if (botao){ botao.textContent = jaPeguei ? '✅ peguei!' : '✅ salvo'; botao.disabled = true; }
-  if (typeof listarAnalises === 'function') listarAnalises();
-  if (typeof listarHistSug === 'function') listarHistSug();
-  if (jaPeguei && typeof listarApostasPeguei === 'function') listarApostasPeguei();
+  if (!window._autoSalvando){
+    if (typeof listarAnalises === 'function') listarAnalises();
+    if (typeof listarHistSug === 'function') listarHistSug();
+    if (jaPeguei && typeof listarApostasPeguei === 'function') listarApostasPeguei();
+  }
+  return 'ok';
 }
 window.salvarSugestao = salvarSugestao;
 
@@ -12467,6 +12471,41 @@ async function cfConferir(id){
 }
 window.cfConferir = cfConferir;
 
+
+// ---- v5.25: salva automaticamente as sugestões geradas no Histórico de sugestões ----
+const AS_ABAS = ['su-lista','cp-lista','td-lista','rk-lista','al-lista','m0-lista','punter-resultado','punter-td-resultado','pr-resultado'];
+function asLigado(){ try{ return localStorage.getItem('rpa_autosave_sug') !== '0'; }catch(_){ return true; } }
+function asDefinir(v){ try{ localStorage.setItem('rpa_autosave_sug', v ? '1' : '0'); }catch(_){ } document.querySelectorAll('.as-chk').forEach(c => c.checked = v); }
+const _asTimers = {};
+function asAgendar(id){
+  if (!asLigado()) return;
+  clearTimeout(_asTimers[id]); _asTimers[id] = setTimeout(() => asSalvar(id), 1200);
+}
+async function asSalvar(id){
+  const box = $(id), bar = $('hr-'+id); if (!box || !asLigado() || window._autoSalvando) return;
+  const cards = new Set();
+  const botoes = [...box.querySelectorAll('[onclick*="salvarSugestao("]')].filter(b => {
+    if (b.dataset.as || !/,\s*false\s*\)/.test(b.getAttribute('onclick')||'')) return false;
+    const c = b.closest('tr, .mercado, .semaforo > div') || b.parentNode; if (cards.has(c)) return false; cards.add(c); return true;
+  });
+  if (!botoes.length) return;
+  window._autoSalvando = true;
+  let ok = 0, dup = 0, erro = 0;
+  const st = bar && bar.querySelector('.as-st'); if (st) st.textContent = `💾 salvando ${botoes.length}...`;
+  try{
+    for (const b of botoes){
+      b.dataset.as = '1';
+      const a = cfArgs(b.getAttribute('onclick')||''); if (!a || a.length < 10) continue;
+      const fx = a[9] && a[9] !== 'null' ? Number(a[9]) : null;
+      const r = await salvarSugestao(a[0], a[1], a[2], a[3], Number(a[4]), a[5], b, a[7], a[8], fx, false);
+      if (r === 'ok') ok++; else if (r === 'dup') dup++; else erro++;
+    }
+  } finally { window._autoSalvando = false; }
+  if (st) st.innerHTML = `💾 <b>${ok}</b> salva(s) no Histórico${dup?` · ${dup} já existia(m)`:''}${erro?` · <span style="color:var(--red)">${erro} com erro</span>`:''}`;
+  if (ok){ if (typeof listarAnalises === 'function') listarAnalises(); if (typeof listarHistSug === 'function') listarHistSug(); }
+}
+window.asSalvar = asSalvar; window.asDefinir = asDefinir;
+
 function hrIniciar(){
   HR_ABAS.forEach(([id,comHora,comConf]) => {
     const box = $(id); if (!box || $('hr-'+id)) return;
@@ -12474,13 +12513,18 @@ function hrIniciar(){
       <div><label>até</label><input type="time" class="hr-ate" style="width:auto"></div>
       <div><label>Ordenar</label><select class="hr-ordem" style="width:auto"><option value="nota">Ordem original</option><option value="hora">Por horário</option></select></div>
       <button class="mini hr-limpar" type="button">Limpar</button><span class="hr-cont" style="font-size:12.5px;color:var(--chalk-dim)"></span>` : '';
-    const conf = comConf ? `<button class="mini cf-btn" type="button" style="border-color:var(--green);color:var(--green)">✅ Conferir resultados</button><span class="cf-res" style="font-size:12.5px"></span>` : '';
+    const autoS = AS_ABAS.includes(id) ? `<label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--chalk-dim)" title="Cada sugestão gerada aqui é gravada no Histórico de sugestões para você conferir green/red depois"><input type="checkbox" class="as-chk" style="width:auto" ${asLigado()?'checked':''}> 💾 Salvar automaticamente no Histórico</label><span class="as-st" style="font-size:12.5px;color:var(--chalk-dim)"></span>` : '';
+    const conf = autoS + (comConf ? `<button class="mini cf-btn" type="button" style="border-color:var(--green);color:var(--green)">✅ Conferir resultados</button><span class="cf-res" style="font-size:12.5px"></span>` : '');
     box.insertAdjacentHTML('beforebegin', `<div id="hr-${id}" class="hr-bar" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 10px">${hora}${conf}</div>`);
     const bar = $('hr-'+id);
     if (comHora){
       bar.querySelectorAll('input,select').forEach(el => { el.addEventListener('change', () => hrAplicar(id)); el.addEventListener('input', () => hrAplicar(id)); });
       bar.querySelector('.hr-limpar').addEventListener('click', () => { bar.querySelector('.hr-de').value=''; bar.querySelector('.hr-ate').value=''; bar.querySelector('.hr-ordem').value='nota'; hrAplicar(id); });
       const ob = new MutationObserver(() => hrAplicar(id)); hrObs.set(id, ob); ob.observe(box,{childList:true});
+    }
+    if (AS_ABAS.includes(id)){
+      bar.querySelector('.as-chk').addEventListener('change', e => { asDefinir(e.target.checked); if (e.target.checked) asAgendar(id); });
+      new MutationObserver(() => asAgendar(id)).observe(box,{childList:true});
     }
     if (comConf){
       bar.querySelector('.cf-btn').addEventListener('click', () => cfConferir(id));
