@@ -658,11 +658,13 @@
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
       <button class="acao" id="btn-grade">Carregar grade</button>
       <button class="acao" id="btn-puxar-jogos" style="background:transparent;border:1px solid var(--green);color:var(--green)" title="Verifica os últimos 30 dias, encontra dias sem grade no banco ou com jogos sem placar final e baixa só o que falta (1 requisição por dia)">🧩 Puxar jogos que faltam (30d)</button>
+      <button class="mini" id="btn-ticklay" style="border-color:var(--amber);color:var(--amber)" title="Busca as odds de LAY reais (Lay 0x1, Lay 1x0, Lay do favorito) na Ticklay e mostra ao lado de cada jogo">🔁 Odds de lay (Ticklay)</button>
       <button class="mini" id="btn-intervalo" style="border-color:var(--amber);color:var(--amber)">📅 Carregar intervalo de datas</button>
       <button class="mini" id="btn-gerenciar-ligas" style="border-color:var(--amber);color:var(--amber)">⚙️ Escolher meus campeonatos</button>
     </div>
     <div id="grade-intervalo-painel" style="display:none;background:var(--pitch);border:1px solid var(--amber);border-radius:10px;padding:14px 16px;margin-bottom:12px"></div>
     <div id="grade-gerenciador" style="display:none;background:var(--pitch);border:1px solid rgba(237,234,224,.15);border-radius:10px;padding:14px;margin-bottom:12px"></div>
+    <div id="ticklay-status" style="font-size:12.5px;color:var(--chalk-dim);margin-bottom:8px"></div>
     <div id="grade-aviso"></div>
     <div id="grade-grupos"></div>
     <div id="grade-ficha"></div>
@@ -1497,6 +1499,7 @@
 
     <div class="tabela-scroll"><table class="comp" style="font-size:13px">
       <tr><th style="text-align:center;white-space:nowrap">Versão</th><th style="text-align:left">O que mudou</th></tr>
+      <tr><td class="valor" style="text-align:center"><b>v5.20</b></td><td><b>Odds de lay da Ticklay</b> ao lado dos jogos: Lay 0x1, Lay 1x0 e Lay do favorito, na Grade do dia, nas Sugestões e no Ranking. Botão <b>🔁 Odds de lay (Ticklay)</b> atualiza. Exige redeploy da Edge scanner.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.19</b></td><td>Nova aba <b>🏆 Por campeonato</b> no grupo Trader: clique em um campeonato do dia e gere as sugestões só dele, com todos os jogos analisados, visão por nota ou por horário e janela de horário livre.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.18</b></td><td>Menus renomeados (<b>Grade de Jogos</b> e <b>Estatísticas</b>). Grade do dia e Sugestões do dia ganharam <b>ver por horário</b> e uma janela de <b>horário livre</b> (das … até …).</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.17</b></td><td>Nova aba <b>🏅 Ranking do dia</b> no grupo Trader: analisa todos os jogos (ou só os que ainda vão começar) e mostra os <b>10 melhores de cada mercado</b> de uma vez, com botões Peguei e Salvar.</td></tr>
@@ -2138,7 +2141,7 @@ function filtraPrincipais(jogos, checkboxId){
 // ==========================================================
 // CONFIGURAÇÃO — preencha com os dados do SEU projeto Supabase
 // ==========================================================
-const APP_VERSAO = "v5.19";
+const APP_VERSAO = "v5.20";
 const SUPABASE_URL = "https://numdfazhxvykfemnvtxf.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_bGpo0XBNosRx9H4vwvPvvA_uPQL6Nph";
 const EDGE_URL = SUPABASE_URL + "/functions/v1/scanner";
@@ -2476,6 +2479,7 @@ async function carregarGrade(){
     $('grade-liga').innerHTML = '<option value="">Todos</option>' +
       ligas.map(l => `<option>${l}</option>`).join('');
     desenharGrade();
+    carregarTicklay(false); // odds de lay da Ticklay ao lado dos jogos (cache de 2 min)
     $('grade-vazia').style.display = gradeJogos.length ? 'none' : 'block';
     if (!gradeJogos.length) $('grade-vazia').textContent = 'Nenhum jogo retornado para esta data.';
   } catch(e){ aviso($('grade-aviso'), 'Não consegui carregar a grade: ' + e.message, 'erro'); }
@@ -2553,7 +2557,7 @@ function desenharGrade(){
   if ($('grade-agrupar') && $('grade-agrupar').value === 'hora'){
     const porHora = {};
     lista.forEach(j => { const h = (j.hora||'').slice(0,2) || '??'; (porHora[h] = porHora[h] || []).push(j); });
-    const cabH = '<tr><th>Hora</th><th>Campeonato</th><th>Mandante</th><th>Placar</th><th>Visitante</th><th>1 · X · 2</th><th>O/U 2.5</th><th>Status</th></tr>';
+    const cabH = '<tr><th>Hora</th><th>Campeonato</th><th>Mandante</th><th>Placar</th><th>Visitante</th><th>1 · X · 2</th><th>O/U 2.5</th><th>Ticklay (lay)</th><th>Status</th></tr>';
     $('grade-grupos').innerHTML = Object.keys(porHora).sort().map(h => {
       const linhasH = porHora[h].sort((a,b) => String(a.hora).localeCompare(String(b.hora)) || String(a.liga).localeCompare(String(b.liga))).map(j => {
         const o = oddsMap[j.fixture_id];
@@ -2563,7 +2567,7 @@ function desenharGrade(){
           <td>${j.hora||''}</td><td style="font-size:12px;color:var(--chalk-dim)">${j.pais ?? ''} — ${j.liga ?? ''}</td><td><b>${j.mandante}</b></td><td>${j.placar||'-'}</td><td><b>${j.visitante}</b></td>
           <td style="white-space:nowrap;font-family:'IBM Plex Mono',monospace;font-size:12px">${c1x2}</td>
           <td style="white-space:nowrap;font-family:'IBM Plex Mono',monospace;font-size:12px">${cou}</td>
-          <td>${j.status||''}</td></tr>`;
+          <td>${ticklayCelula(j)}</td><td>${j.status||''}</td></tr>`;
       }).join('');
       return `<details class="grupo" open>
         <summary><span>🕐 ${h}h</span><span class="badge">${porHora[h].length}</span></summary>
@@ -2578,7 +2582,7 @@ function desenharGrade(){
     (grupos[chave] = grupos[chave] || []).push(j);
   });
   const chaves = Object.keys(grupos).sort();
-  const cab = '<tr><th>Hora</th><th>Mandante</th><th>Placar</th><th>Visitante</th><th>1 · X · 2</th><th>O/U 2.5</th><th>Status</th></tr>';
+  const cab = '<tr><th>Hora</th><th>Mandante</th><th>Placar</th><th>Visitante</th><th>1 · X · 2</th><th>O/U 2.5</th><th>Ticklay (lay)</th><th>Status</th></tr>';
   $('grade-grupos').innerHTML = chaves.map(ch => {
     const linhas = grupos[ch].map(j => {
       const o = oddsMap[j.fixture_id];
@@ -2588,7 +2592,7 @@ function desenharGrade(){
         <td>${j.hora||''}</td><td><b>${j.mandante}</b></td><td>${j.placar||'-'}</td><td><b>${j.visitante}</b></td>
         <td style="white-space:nowrap;font-family:'IBM Plex Mono',monospace;font-size:12px">${c1x2}</td>
         <td style="white-space:nowrap;font-family:'IBM Plex Mono',monospace;font-size:12px">${cou}</td>
-        <td>${j.status||''}</td></tr>`;
+        <td>${ticklayCelula(j)}</td><td>${j.status||''}</td></tr>`;
     }).join('');
     return `<details class="grupo" ${(liga||busca||chaves.length<=4)?'open':''}>
       <summary><span>${ch}</span><span class="badge">${grupos[ch].length}</span></summary>
@@ -6534,7 +6538,7 @@ window._sugCardFn = s => `
             const fx = faixaFavorito(favOdd);
             const selo = fx ? `<span style="background:${fx.cor};color:var(--pitch);padding:1px 7px;border-radius:5px;font-weight:700;font-size:10.5px">${fx.selo} ${fx.nome}</span>` : '';
             return `<div style="font-size:12px;color:var(--chalk-dim);margin-top:4px">
-              Odds: <b>${fmtOdd(o.odd_home)}</b> · ${fmtOdd(o.odd_draw)} · <b>${fmtOdd(o.odd_away)}</b> | ${favNome} (${fmtOdd(favOdd)}) ${selo}</div>`;
+              Odds: <b>${fmtOdd(o.odd_home)}</b> · ${fmtOdd(o.odd_draw)} · <b>${fmtOdd(o.odd_away)}</b> | ${favNome} (${fmtOdd(favOdd)}) ${selo}</div>${ticklayLinha(s.j)}`;
           })()}
           ${(() => {
             const oz = oddsJustasZero(s.em, s.ev);
@@ -12084,7 +12088,7 @@ function rkRender(){
         <div style="flex:1;min-width:0">
           <div class="nome" style="font-size:16px;cursor:pointer" onclick="fichaJogo(${idx})">${i+1}. ${rkEsc(x.st.nm)} x ${rkEsc(x.st.nv)}${seloAoVivo(x.j.fixture_id)}</div>
           <div class="porque">⏱️ ${rkEsc(rkTempo(x.j))} · ${rkEsc(x.j.pais || '')} — ${rkEsc(x.j.liga || '')}</div>
-          <div style="margin-top:2px">${odds}</div>
+          <div style="margin-top:2px">${odds}</div>${ticklayLinha(x.j)}
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
             <button class="mini" onclick="event.stopPropagation();fichaJogo(${idx})">🔎 Ficha</button>
             <button class="mini" style="border-color:var(--amber);color:var(--amber)" onclick="event.stopPropagation();abrirAnaliseCompleta(${idx})">🔬 Análise completa</button>
@@ -12230,6 +12234,86 @@ $('cp-busca').addEventListener('input', cpDesenharLigas);
 ['cp-ordem','cp-hora-de','cp-hora-ate'].forEach(id => { $(id).addEventListener('change', cpRender); $(id).addEventListener('input', cpRender); });
 $('cp-hora-limpar').addEventListener('click', () => { $('cp-hora-de').value = ''; $('cp-hora-ate').value = ''; cpRender(); });
 (() => { const bt = document.querySelector('[data-aba="campeonato"]'); if (bt) bt.addEventListener('click', () => { if (!_cpLigas.length) cpCarregarLigas(); }); })();
+
+// ==========================================================
+// TICKLAY (v5.20): odds de LAY reais da exchange ao lado de cada jogo
+// ==========================================================
+window._ticklay = window._ticklay || { ts:0, eventos:[] };
+const TK_ABREV = [[/\bman\b/g,'manchester'],[/\butd\b/g,'united'],[/\batl\b/g,'atletico'],[/\bint\b/g,'internazionale'],[/\binter\b/g,'internazionale'],[/\bm?gladbach\b/g,'monchengladbach'],[/\bspurs\b/g,'tottenham'],[/\bwolves\b/g,'wolverhampton'],[/\bnott'?m\b/g,'nottingham'],[/\bsporting cp\b/g,'sporting']];
+function tkNorm(t){
+  let x = String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ');
+  TK_ABREV.forEach(([re, to]) => { x = x.replace(re, to); });
+  return x.split(/\s+/).filter(w => w.length >= 3 && !['the','club','fc','cf','afc','sad','ssc','sc','de','del','la','las','los','sport'].includes(w));
+}
+function tkScore(a, b){
+  const A = tkNorm(a), B = tkNorm(b);
+  if (!A.length || !B.length) return 0;
+  const inter = A.filter(w => B.includes(w)).length;
+  return inter / Math.min(A.length, B.length);
+}
+function tkBahia(iso){ const d = new Date(new Date(iso).getTime() - 3*3600*1000); return { data:d.toISOString().slice(0,10), min: +d.toISOString().slice(11,13)*60 + +d.toISOString().slice(14,16) }; }
+const _tkCacheJogo = new Map();
+function ticklayDoJogo(j){
+  const evs = window._ticklay.eventos; if (!evs || !evs.length || !j) return null;
+  const chave = (j.fixture_id || j.mandante+'|'+j.visitante) + '|' + window._ticklay.ts;
+  if (_tkCacheJogo.has(chave)) return _tkCacheJogo.get(chave);
+  const dataJ = j.data_jogo || ($('grade-data') && $('grade-data').value) || hojeISO();
+  const [h, m] = (j.hora || '').split(':').map(Number);
+  const minJ = isNaN(h) ? null : h*60 + (m||0);
+  let melhor = null, melhorSc = 0;
+  for (const e of evs){
+    const sc1 = tkScore(j.mandante, e.casa), sc2 = tkScore(j.visitante, e.fora);
+    if (sc1 < 0.6 || sc2 < 0.6) continue;
+    const t = tkBahia(e.inicio);
+    if (t.data !== dataJ) continue;
+    if (minJ != null && Math.abs(t.min - minJ) > 120) continue;
+    if (sc1 + sc2 > melhorSc){ melhorSc = sc1 + sc2; melhor = e; }
+  }
+  _tkCacheJogo.set(chave, melhor);
+  return melhor;
+}
+const tkFmt = n => (n == null ? '—' : (n >= 100 ? Math.round(n) : n >= 10 ? (+n).toFixed(1).replace(/\.0$/,'') : (+n).toFixed(2).replace(/0$/,'')).toString().replace('.',','));
+function ticklayResumo(j){
+  const e = ticklayDoJogo(j); if (!e) return null;
+  const casaFav = (e.mo.casa?.back ?? 99) <= (e.mo.fora?.back ?? 99);
+  const fav = casaFav ? e.mo.casa : e.mo.fora;
+  return { e, lay01: e.cs['0x1']?.lay ?? null, lay10: e.cs['1x0']?.lay ?? null, layFav: fav?.lay ?? null, nomeFav: casaFav ? e.casa : e.fora,
+           layCasa: e.mo.casa?.lay ?? null, layFora: e.mo.fora?.lay ?? null };
+}
+// célula da tabela da Grade
+function ticklayCelula(j){
+  if (!window._ticklay.eventos.length) return '<span style="color:var(--chalk-dim)">—</span>';
+  const r = ticklayResumo(j); if (!r) return '<span style="color:var(--chalk-dim)">—</span>';
+  return `<div style="white-space:nowrap;font-family:'IBM Plex Mono',monospace;font-size:11.5px;line-height:1.5">
+    <span title="Lay do placar 0x1">L0x1 <b style="color:var(--amber)">${tkFmt(r.lay01)}</b></span> · <span title="Lay do placar 1x0">L1x0 <b style="color:var(--amber)">${tkFmt(r.lay10)}</b></span><br>
+    <span title="Lay do favorito">L ${String(r.nomeFav).slice(0,12)} <b style="color:var(--amber)">${tkFmt(r.layFav)}</b></span></div>`;
+}
+// linha para os cards (Sugestões, Ranking)
+function ticklayLinha(j){
+  const r = ticklayResumo(j); if (!r) return '';
+  return `<div style="font-size:12px;color:var(--chalk-dim);margin-top:3px">🔁 Ticklay (lay): 0x1 <b style="color:var(--amber)">${tkFmt(r.lay01)}</b> · 1x0 <b style="color:var(--amber)">${tkFmt(r.lay10)}</b> · ${String(r.nomeFav)} <b style="color:var(--amber)">${tkFmt(r.layFav)}</b></div>`;
+}
+window.ticklayLinha = ticklayLinha; window.ticklayCelula = ticklayCelula;
+async function carregarTicklay(forcar){
+  const bt = $('btn-ticklay'); if (bt) bt.disabled = true;
+  const st = $('ticklay-status');
+  if (st) st.textContent = '⏳ Buscando odds de lay na Ticklay…';
+  try{
+    const r = await chamarEdge(forcar ? { acao:'ticklay', forcar:1 } : { acao:'ticklay' });
+    if (!r.ok){ if (st) st.textContent = '⚠️ ' + (r.aviso || 'Ticklay indisponível agora.'); return; }
+    window._ticklay = { ts: r.ts, eventos: r.eventos || [] };
+    _tkCacheJogo.clear();
+    try{ desenharGrade(); }catch(_){ }
+    try{ if (typeof rkRender === 'function' && _rkInfo) rkRender(); }catch(_){ }
+    try{ if (typeof renderSugestoesLista === 'function') renderSugestoesLista(); }catch(_){ }
+    const casados = (typeof gradeJogos !== 'undefined' ? gradeJogos : []).filter(j => ticklayDoJogo(j)).length;
+    const hh = new Date(r.ts).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit', timeZone:'America/Bahia' });
+    if (st) st.textContent = `✅ Ticklay às ${hh}: ${window._ticklay.eventos.length} jogos lidos, ${casados} casados com a sua grade`;
+  }catch(e){ if (st) st.textContent = '⚠️ Falha ao buscar a Ticklay: ' + e.message; }
+  finally{ if (bt) bt.disabled = false; }
+}
+window.carregarTicklay = carregarTicklay;
+if ($('btn-ticklay')) $('btn-ticklay').addEventListener('click', () => carregarTicklay(true));
 
 async function iniciarSessao(){
   try{
