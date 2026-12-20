@@ -442,6 +442,9 @@
   .mt-pe{font-size:12px;color:var(--chalk-dim);line-height:1.6;margin-top:4px}
   .mt-pe b{color:var(--chalk)}
   @media(max-width:560px){.mt-total{grid-template-columns:repeat(2,1fr);row-gap:12px}}
+.tk-chip{display:inline-block;margin-left:8px;padding:1px 8px;border:1px solid var(--amber);border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--amber);white-space:nowrap;vertical-align:middle}
+.tk-chip small{color:var(--chalk-dim);font-size:10.5px}
+.tk-chip.tk-vazio{border-color:rgba(237,234,224,.25);color:var(--chalk-dim)}
 </style>
 </head>
 <body>
@@ -1499,6 +1502,7 @@
 
     <div class="tabela-scroll"><table class="comp" style="font-size:13px">
       <tr><th style="text-align:center;white-space:nowrap">Versão</th><th style="text-align:left">O que mudou</th></tr>
+      <tr><td class="valor" style="text-align:center"><b>v5.21</b></td><td><b>Odd da Ticklay ao lado de cada sugestão</b>: Back Favorito, Lay Zebra, Lay 0x1 e 1x0, Over/Under 0.5 a 4.5 e Ambas Marcam. Aparece nas Sugestões, Top do dia, Ranking, Por campeonato, Alavancagem, Método 0x0, Tendência de gols, Aposta Nota 10 e Resumo de mercados. Exige redeploy da Edge scanner.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.20</b></td><td><b>Odds de lay da Ticklay</b> ao lado dos jogos: Lay 0x1, Lay 1x0 e Lay do favorito, na Grade do dia, nas Sugestões e no Ranking. Botão <b>🔁 Odds de lay (Ticklay)</b> atualiza. Exige redeploy da Edge scanner.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.19</b></td><td>Nova aba <b>🏆 Por campeonato</b> no grupo Trader: clique em um campeonato do dia e gere as sugestões só dele, com todos os jogos analisados, visão por nota ou por horário e janela de horário livre.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.18</b></td><td>Menus renomeados (<b>Grade de Jogos</b> e <b>Estatísticas</b>). Grade do dia e Sugestões do dia ganharam <b>ver por horário</b> e uma janela de <b>horário livre</b> (das … até …).</td></tr>
@@ -2141,7 +2145,7 @@ function filtraPrincipais(jogos, checkboxId){
 // ==========================================================
 // CONFIGURAÇÃO — preencha com os dados do SEU projeto Supabase
 // ==========================================================
-const APP_VERSAO = "v5.20";
+const APP_VERSAO = "v5.21";
 const SUPABASE_URL = "https://numdfazhxvykfemnvtxf.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_bGpo0XBNosRx9H4vwvPvvA_uPQL6Nph";
 const EDGE_URL = SUPABASE_URL + "/functions/v1/scanner";
@@ -3726,7 +3730,7 @@ function renderJogoResumo(){
         return `<div class="rs-sug">
           <div class="rs-sug-nota" style="color:${corN}">${notaS}</div>
           <div class="rs-sug-mid">
-            <b>${sg.rotulo}</b>
+            <b>${sg.rotulo}</b> ${ticklayChip(j, sg.mercado)}
             <span>${sg.motivo}</span>
             <small>odd justa <b>${oj}</b>${om?` · mercado <b>${om.toFixed(2)}</b>${valorS!=null?` · <b style="color:${valorS>=3?'var(--green)':valorS>=-3?'var(--amber)':'var(--red)'}">${valorS>=0?'+':''}${valorS}% valor</b>`:''}`:''}</small>
           </div>
@@ -6149,7 +6153,7 @@ function desenharRankingsSug(){
           <td onclick="fichaJogo(${idx})">${x.c.j.hora||''}</td><td style="text-align:center">${celulaAoVivo(x.c.j.fixture_id)}</td><td onclick="fichaJogo(${idx})" style="font-size:12px">${x.c.j.pais?x.c.j.pais+' — ':''}${x.c.j.liga||''}</td>
           <td onclick="fichaJogo(${idx})"><b>${x.c.nm}</b> x <b>${x.c.nv}</b></td>
           <td onclick="fichaJogo(${idx})" style="font-family:'IBM Plex Mono',monospace;color:var(--amber)"><b>${mostrarV}</b></td>
-          <td onclick="fichaJogo(${idx})" style="font-size:12px;color:var(--chalk-dim)">${detalhe}</td>
+          <td onclick="fichaJogo(${idx})" style="font-size:12px;color:var(--chalk-dim)">${detalhe} ${ticklayChip(x.c.j, mktSist)}</td>
           <td style="white-space:nowrap"><button class="mini" onclick="event.stopPropagation();toggleJogosAnteriores('','${x.c.nm.replace(/'/g,String.fromCharCode(92,39))}','${x.c.j.mandante_id||''}','${x.c.nv.replace(/'/g,String.fromCharCode(92,39))}','${x.c.j.visitante_id||''}','${mktSist}')" title="Ver jogos anteriores" style="border-color:var(--amber);color:var(--amber)">📋</button> <button class="mini" onclick="event.stopPropagation();salvarSugestao('${x.c.nm.replace(/'/g,String.fromCharCode(92,39))}','${x.c.nv.replace(/'/g,String.fromCharCode(92,39))}','${((x.c.j.pais?x.c.j.pais+' — ':'')+(x.c.j.liga||'')).replace(/'/g,String.fromCharCode(92,39))}','${mktSist}',${ehLay?x.v/10:x.v/10},'Ranking ${mktSist}: ${ehLay?(x.v/10).toFixed(1)+' nota':x.v+'%'}', this, '${x.c.j.hora||''}', '${x.c.j.data_jogo||$('su-data').value||''}', ${x.c.j.fixture_id||'null'})">💾</button> <button class="mini" style="border-color:var(--green);color:var(--green)" onclick="event.stopPropagation();salvarSugestao('${x.c.nm.replace(/'/g,String.fromCharCode(92,39))}','${x.c.nv.replace(/'/g,String.fromCharCode(92,39))}','${((x.c.j.pais?x.c.j.pais+' — ':'')+(x.c.j.liga||'')).replace(/'/g,String.fromCharCode(92,39))}','${mktSist}',${ehLay?x.v/10:x.v/10},'Ranking ${mktSist}: ${ehLay?(x.v/10).toFixed(1)+' nota':x.v+'%'}', this, '${x.c.j.hora||''}', '${x.c.j.data_jogo||$('su-data').value||''}', ${x.c.j.fixture_id||'null'}, true)">✅</button></td>
         </tr>`;
       }).join('')}
@@ -6515,7 +6519,7 @@ function confereMercadoMultipla(p, gm, gv){
 window._sugCardFn = s => `
         <div class="mercado verde n10-card" onclick="fichaJogo(${gradeJogos.indexOf(s.j) >= 0 ? gradeJogos.indexOf(s.j) : (gradeJogos.push(s.j)-1)})" title="Abrir a ficha completa deste jogo">
           <div class="nome">${s.j.mandante} x ${s.j.visitante}${seloAoVivo(s.j.fixture_id)} <span class="n10-abrir">abrir ficha ›</span></div>
-          <div class="sinal">● ${s.mercado} — NOTA ${s.nota.toFixed(1)}</div>
+          <div class="sinal">● ${s.mercado} — NOTA ${s.nota.toFixed(1)} ${ticklayChip(s.j, s.mercado)}</div>
           <div class="porque">${s.j.hora||''} · ${s.j.pais} — ${s.j.liga}<br>${s.motivo}</div>
           ${(() => {
             const emC = s.em?._casa, evF = s.ev?._fora;
@@ -6538,7 +6542,7 @@ window._sugCardFn = s => `
             const fx = faixaFavorito(favOdd);
             const selo = fx ? `<span style="background:${fx.cor};color:var(--pitch);padding:1px 7px;border-radius:5px;font-weight:700;font-size:10.5px">${fx.selo} ${fx.nome}</span>` : '';
             return `<div style="font-size:12px;color:var(--chalk-dim);margin-top:4px">
-              Odds: <b>${fmtOdd(o.odd_home)}</b> · ${fmtOdd(o.odd_draw)} · <b>${fmtOdd(o.odd_away)}</b> | ${favNome} (${fmtOdd(favOdd)}) ${selo}</div>${ticklayLinha(s.j)}`;
+              Odds: <b>${fmtOdd(o.odd_home)}</b> · ${fmtOdd(o.odd_draw)} · <b>${fmtOdd(o.odd_away)}</b> | ${favNome} (${fmtOdd(favOdd)}) ${selo}</div>`;
           })()}
           ${(() => {
             const oz = oddsJustasZero(s.em, s.ev);
@@ -6588,7 +6592,7 @@ async function gerarSugestoes(){
   const dataAte = $('su-data-ate') ? $('su-data-ate').value : '';
   const corte = Number($('su-corte').value);
   aviso($('su-aviso'), ''); $('su-lista').innerHTML=''; $('su-rankings').innerHTML=''; analisadosSug = [];
-  await atualizarMapaAoVivo(); // pega os placares ao vivo para mostrar nos cards
+  await atualizarMapaAoVivo(); await garantirTicklay(); // pega os placares ao vivo para mostrar nos cards
   try{
     const situSug = $('su-situacao') ? $('su-situacao').value : 'ocorrer';
     const querVivoSug = (situSug === 'aovivo' || situSug === 'vivo_ocorrer');
@@ -8077,7 +8081,7 @@ $('btn-topdia').addEventListener('click', async () => {
   const data = $('td-data').value;
   const mercado = $('td-mercado').value;
   aviso($('td-aviso'), ''); $('td-lista').innerHTML='';
-  await atualizarMapaAoVivo(); // placares ao vivo para os cards
+  await atualizarMapaAoVivo(); await garantirTicklay(); // placares ao vivo para os cards
 
   if (mercado === 'desarmes'){
     try{
@@ -8291,7 +8295,7 @@ $('btn-topdia').addEventListener('click', async () => {
           return `<div class="mercado" style="border-left-color:${cor(x.nota)};display:flex;justify-content:space-between;align-items:center;gap:12px">
             <div style="flex:1">
               <div class="nome" style="font-size:17px;cursor:pointer" onclick="fichaJogo(${idx})">${i+1}. ${x.nm} x ${x.nv}${seloAoVivo(x.j.fixture_id)}</div>
-              <div class="porque">${x.j.hora||''} · ${x.j.pais} — ${x.j.liga}</div>
+              <div class="porque">${x.j.hora||''} · ${x.j.pais} — ${x.j.liga} ${ticklayChip(x.j, TK_ROTULO_ID[mercado])}</div>
               ${(() => {
                 const o = oddsMap[x.j.fixture_id];
                 if (!o?.odd_home) return '';
@@ -10640,7 +10644,7 @@ function renderAposta10(){
         <div class="nome" style="font-size:16px">🔟 ${x.mandante} x ${x.visitante}${seloGR} <span class="n10-abrir">abrir ficha ›</span></div>
         <div style="font-family:'Saira Condensed',sans-serif;font-size:22px;font-weight:800;color:var(--amber)">10.0</div>
       </div>
-      <div class="porque">${x.data ? x.data.split('-').reverse().join('/') : ''} ${situTxt} · ${x.pais?x.pais+' — ':''}${x.liga||''} · <b style="color:var(--amber)">${x.mercado}</b> · ${fonteMap[x.origem]||x.origem||''}</div>
+      <div class="porque">${x.data ? x.data.split('-').reverse().join('/') : ''} ${situTxt} · ${x.pais?x.pais+' — ':''}${x.liga||''} · <b style="color:var(--amber)">${x.mercado}</b> ${ticklayChip({ mandante:x.mandante, visitante:x.visitante, data_jogo:x.data, hora:x.hora, fixture_id:x.fixture_id }, x.mercado)} · ${fonteMap[x.origem]||x.origem||''}</div>
       <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
         <button class="mini" style="border-color:var(--green);color:var(--green)" onclick="event.stopPropagation();salvarSugestao('${(x.mandante||'').replace(/'/g,String.fromCharCode(92,39))}','${(x.visitante||'').replace(/'/g,String.fromCharCode(92,39))}','${((x.pais?x.pais+' — ':'')+(x.liga||'')).replace(/'/g,String.fromCharCode(92,39))}','${x.mercado}',10,'Aposta Nota 10 (${x.origem||''})', this, '${x.hora||''}', '${x.data||''}', ${x.fixture_id||'null'}, true)">✅ Peguei</button>
       </div>
@@ -11072,6 +11076,7 @@ window.gerarPanoramaRodada = gerarPanoramaRodada;
 // ===================== MÉTODO 0x0 =====================
 // varre os jogos do dia e acha times que vêm de 0x0 (1 ou 2 seguidos)
 async function gerarMetodo0x0(){
+  await garantirTicklay();
   const btn = $('btn-m0-gerar'); btn.disabled = true;
   const data = $('m0-data').value;
   const qtdExigida = parseInt($('m0-qtd').value);
@@ -11150,7 +11155,7 @@ async function gerarMetodo0x0(){
         <div class="porque">${a.j.hora||''} · ${a.j.pais} — ${a.j.liga}</div>
         ${badge(a.j.mandante, a.mZero)}
         ${badge(a.j.visitante, a.vZero)}
-        <div style="margin-top:8px;font-size:12.5px;color:var(--green)">💡 Entrada a favor de gols: Over 0.5, Over 1.5 ou o time marcar</div>
+        <div style="margin-top:8px;font-size:12.5px;color:var(--green)">💡 Entrada a favor de gols: Over 0.5, Over 1.5 ou o time marcar ${ticklayChip(a.j,'OVER 0.5')} ${ticklayChip(a.j,'OVER 1.5')}</div>
         <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
           <button class="mini" onclick="fichaJogo(${idx})">🔎 Ficha</button>
           <button class="mini" style="border-color:var(--amber);color:var(--amber)" onclick="toggleJogosAnteriores('','${a.j.mandante.replace(/'/g,String.fromCharCode(92,39))}','${a.j.mandante_id||''}','${a.j.visitante.replace(/'/g,String.fromCharCode(92,39))}','${a.j.visitante_id||''}','OVER 0.5')">📋 Jogos anteriores</button>
@@ -11165,6 +11170,7 @@ window.gerarMetodo0x0 = gerarMetodo0x0;
 
 // ===================== TENDÊNCIA DE GOLS =====================
 async function gerarTendenciaGols(){
+  await garantirTicklay();
   const btn = $('btn-gl-buscar'); btn.disabled = true;
   const data = $('gl-data').value;
   const foco = $('gl-foco').value;
@@ -11273,6 +11279,7 @@ async function gerarTendenciaGols(){
         </div>
         <div class="porque">${x.j.hora||''} · ${x.j.pais} — ${x.j.liga}</div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">${blocoHt}${blocoFt}</div>
+        <div style="margin-top:6px;font-size:12px;color:var(--chalk-dim)">Ticklay (jogo todo): Over 1.5 ${ticklayChip(x.j,'OVER 1.5')} Over 2.5 ${ticklayChip(x.j,'OVER 2.5')} Over 3.5 ${ticklayChip(x.j,'OVER 3.5')}</div>
         <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
           <button class="mini" onclick="fichaJogo(${idx})">🔎 Ficha</button>
           <button class="mini" style="border-color:var(--amber);color:var(--amber)" onclick="toggleJogosAnteriores('','${x.j.mandante.replace(/'/g,String.fromCharCode(92,39))}','${x.j.mandante_id||''}','${x.j.visitante.replace(/'/g,String.fromCharCode(92,39))}','${x.j.visitante_id||''}','OVER 2.5')">📋 Jogos anteriores</button>
@@ -11289,6 +11296,7 @@ window.gerarTendenciaGols = gerarTendenciaGols;
 // só entradas de altíssima confiança para Lay 0x1, Lay 1x0 e Under 3.5,
 // usando o desempenho por mando (mandante em casa, visitante fora).
 async function gerarAlavancagem(){
+  await garantirTicklay();
   const btn = $('btn-al-buscar'); btn.disabled = true;
   const data = $('al-data').value;
   const corte = Number($('al-corte').value);
@@ -11383,7 +11391,7 @@ async function gerarAlavancagem(){
       const linhas = a.entradas.map(e => `
         <div style="display:flex;align-items:center;gap:10px;padding:6px 10px;background:var(--pitch);border-radius:6px;margin-top:6px">
           <span style="font-family:'Saira Condensed',sans-serif;font-size:22px;font-weight:800;color:var(--green);min-width:52px">${e.conf}%</span>
-          <div style="flex:1"><b style="color:var(--amber)">${e.mercado}</b><br><span style="font-size:11.5px;color:var(--chalk-dim)">${e.detalhe}</span></div>
+          <div style="flex:1"><b style="color:var(--amber)">${e.mercado}</b> ${ticklayChip(a.j, e.mercado)}<br><span style="font-size:11.5px;color:var(--chalk-dim)">${e.detalhe}</span></div>
           <button class="mini" style="border-color:var(--green);color:var(--green)" onclick="event.stopPropagation();salvarSugestao('${a.j.mandante.replace(/'/g,String.fromCharCode(92,39))}','${a.j.visitante.replace(/'/g,String.fromCharCode(92,39))}','${((a.j.pais?a.j.pais+' — ':'')+(a.j.liga||'')).replace(/'/g,String.fromCharCode(92,39))}','${e.mercado}',${(e.conf/10).toFixed(1)},'Alavancagem ${e.mercado}: ${e.conf}%', this, '${a.j.hora||''}', '${a.j.data_jogo||data||''}', ${a.j.fixture_id||'null'}, true)">✅ Peguei</button>
         </div>`).join('');
       return `<div class="mercado" style="border-left-color:var(--green)">
@@ -11974,7 +11982,7 @@ async function gerarRanking(){
   const minNota = parseInt($('rk-min').value) || 0;
   try{
     $('rk-status').textContent = '⏳ Carregando a grade…';
-    await atualizarMapaAoVivo();
+    await atualizarMapaAoVivo(); await garantirTicklay();
     const querVivo = (situ === 'vivo_ocorrer' || situ === 'todos');
     const rg = await chamarEdge(querVivo ? { acao:'grade', data, forcar:1 } : { acao:'grade', data });
     await carregarOddsMapa(data);
@@ -12088,7 +12096,7 @@ function rkRender(){
         <div style="flex:1;min-width:0">
           <div class="nome" style="font-size:16px;cursor:pointer" onclick="fichaJogo(${idx})">${i+1}. ${rkEsc(x.st.nm)} x ${rkEsc(x.st.nv)}${seloAoVivo(x.j.fixture_id)}</div>
           <div class="porque">⏱️ ${rkEsc(rkTempo(x.j))} · ${rkEsc(x.j.pais || '')} — ${rkEsc(x.j.liga || '')}</div>
-          <div style="margin-top:2px">${odds}</div>${ticklayLinha(x.j)}
+          <div style="margin-top:2px">${odds} ${ticklayChip(x.j, TK_ROTULO_ID[m.id])}</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
             <button class="mini" onclick="event.stopPropagation();fichaJogo(${idx})">🔎 Ficha</button>
             <button class="mini" style="border-color:var(--amber);color:var(--amber)" onclick="event.stopPropagation();abrirAnaliseCompleta(${idx})">🔬 Análise completa</button>
@@ -12174,7 +12182,7 @@ async function cpGerar(){
   $('cp-lista').innerHTML = ''; $('cp-outros').innerHTML = ''; _cpResultado = [];
   const corte = Number($('cp-corte').value);
   try{
-    await atualizarMapaAoVivo();
+    await atualizarMapaAoVivo(); await garantirTicklay();
     const daLiga = _cpJogos.filter(j => cpChave(j) === _cpSel);
     const comOdds = daLiga.filter(j => oddsMap[j.fixture_id]?.odd_home);
     const semOdds = daLiga.length - comOdds.length;
@@ -12294,6 +12302,40 @@ function ticklayLinha(j){
   return `<div style="font-size:12px;color:var(--chalk-dim);margin-top:3px">🔁 Ticklay (lay): 0x1 <b style="color:var(--amber)">${tkFmt(r.lay01)}</b> · 1x0 <b style="color:var(--amber)">${tkFmt(r.lay10)}</b> · ${String(r.nomeFav)} <b style="color:var(--amber)">${tkFmt(r.layFav)}</b></div>`;
 }
 window.ticklayLinha = ticklayLinha; window.ticklayCelula = ticklayCelula;
+
+// ---- Odd da Ticklay para o MERCADO sugerido (v5.21) ----
+const TK_ROTULO_ID = { back_fav:'BACK FAVORITO', over05:'OVER 0.5', over15:'OVER 1.5', under35:'UNDER 3.5', btts:'AMBAS MARCAM', lay01:'LAY 0x1', lay10:'LAY 1x0', lay01_mf:'LAY 0x1', lay10_mf:'LAY 1x0', lay_zebra:'LAY ZEBRA', lay_gol_mand:null, lay_gol_vis:null, over25:'OVER 2.5', under25:'UNDER 2.5' };
+function ticklayOddMercado(e, mercado){
+  const M = String(mercado||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+  if (!M || /\b(HT|1T|PRIMEIRO TEMPO)\b/.test(M) || /GOLEADA/.test(M)) return null;
+  const casaFav = (e.mo.casa?.back ?? 99) <= (e.mo.fora?.back ?? 99);
+  const fav = casaFav ? e.mo.casa : e.mo.fora, zebra = casaFav ? e.mo.fora : e.mo.casa;
+  let m, d = null, lay = false;
+  if (/^BACK FAV/.test(M)){ d = fav; }
+  else if (/LAY ZEBRA/.test(M)){ d = zebra; lay = true; }
+  else if ((m = M.match(/LAY (\d)X(\d)/))){ d = e.cs?.[`${m[1]}x${m[2]}`]; lay = true; }
+  else if ((m = M.match(/OVER (\d\.\d)/))){ d = e.ou?.[m[1]]?.over; }
+  else if ((m = M.match(/UNDER (\d\.\d)/))){ d = e.ou?.[m[1]]?.under; }
+  else if (/AMBAS|BTTS/.test(M)){ d = /NAO|\bNO\b/.test(M) ? e.btts?.nao : e.btts?.sim; }
+  if (!d || (d.back == null && d.lay == null)) return null;
+  return { ehLay: lay, back: d.back, lay: d.lay };
+}
+function ticklayChip(j, mercado){
+  if (!mercado || !window._ticklay || !window._ticklay.eventos || !window._ticklay.eventos.length) return '';
+  const e = ticklayDoJogo(j);
+  if (!e) return '<span class="tk-chip tk-vazio" title="Este jogo não foi encontrado na Ticklay">🔁 Ticklay —</span>';
+  const r = ticklayOddMercado(e, mercado);
+  if (!r) return '<span class="tk-chip tk-vazio" title="A Ticklay não tem odd deste mercado neste jogo">🔁 Ticklay: sem odd</span>';
+  const prin = r.ehLay ? r.lay : r.back, sec = r.ehLay ? r.back : r.lay;
+  return `<span class="tk-chip" title="${r.ehLay ? 'Odd para apostar CONTRA (lay) na Ticklay' : 'Odd para apostar A FAVOR (back) na Ticklay'}">🔁 Ticklay ${r.ehLay ? 'LAY' : 'BACK'} <b>${tkFmt(prin)}</b> <small>${r.ehLay ? 'back' : 'lay'} ${tkFmt(sec)}</small></span>`;
+}
+window.ticklayChip = ticklayChip;
+async function garantirTicklay(){
+  const t = window._ticklay;
+  if (t && t.eventos && t.eventos.length && Date.now() - t.ts < 180000) return;
+  try{ await carregarTicklay(false); }catch(_){ }
+}
+window.garantirTicklay = garantirTicklay;
 async function carregarTicklay(forcar){
   const bt = $('btn-ticklay'); if (bt) bt.disabled = true;
   const st = $('ticklay-status');
@@ -12306,6 +12348,7 @@ async function carregarTicklay(forcar){
     try{ desenharGrade(); }catch(_){ }
     try{ if (typeof rkRender === 'function' && _rkInfo) rkRender(); }catch(_){ }
     try{ if (typeof renderSugestoesLista === 'function') renderSugestoesLista(); }catch(_){ }
+    try{ if (typeof cpRender === 'function' && _cpResultado.length) cpRender(); }catch(_){ }
     const casados = (typeof gradeJogos !== 'undefined' ? gradeJogos : []).filter(j => ticklayDoJogo(j)).length;
     const hh = new Date(r.ts).toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit', timeZone:'America/Bahia' });
     if (st) st.textContent = `✅ Ticklay às ${hh}: ${window._ticklay.eventos.length} jogos lidos, ${casados} casados com a sua grade`;
