@@ -1502,6 +1502,7 @@
 
     <div class="tabela-scroll"><table class="comp" style="font-size:13px">
       <tr><th style="text-align:center;white-space:nowrap">Versão</th><th style="text-align:left">O que mudou</th></tr>
+      <tr><td class="valor" style="text-align:center"><b>v5.24</b></td><td><b>Botão ✅ Conferir resultados nas abas de sugestões</b> (Trader e Punter): marca GREEN/RED em cada sugestão dos jogos encerrados, com resumo de acertos. Também filtro por horário nas abas Punter.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.23</b></td><td><b>Filtro por horário em todas as abas de sugestões</b>: Top do dia, Ranking, Método 0x0, Tendência de gols, Alavancagem e Nota 10 (horário livre de/até e ordenar por horário).</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.22</b></td><td><b>Rankings por mercado com horário livre</b>: filtro de/até e ordenação por horário, mantendo o mercado aberto.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.21</b></td><td><b>Odd da Ticklay ao lado de cada sugestão</b>: Back Favorito, Lay Zebra, Lay 0x1 e 1x0, Over/Under 0.5 a 4.5 e Ambas Marcam. Aparece nas Sugestões, Top do dia, Ranking, Por campeonato, Alavancagem, Método 0x0, Tendência de gols, Aposta Nota 10 e Resumo de mercados. Exige redeploy da Edge scanner.</td></tr>
@@ -2147,7 +2148,7 @@ function filtraPrincipais(jogos, checkboxId){
 // ==========================================================
 // CONFIGURAÇÃO — preencha com os dados do SEU projeto Supabase
 // ==========================================================
-const APP_VERSAO = "v5.23";
+const APP_VERSAO = "v5.24";
 const SUPABASE_URL = "https://numdfazhxvykfemnvtxf.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_bGpo0XBNosRx9H4vwvPvvA_uPQL6Nph";
 const EDGE_URL = SUPABASE_URL + "/functions/v1/scanner";
@@ -12358,49 +12359,133 @@ async function garantirTicklay(){
 }
 window.garantirTicklay = garantirTicklay;
 
-// ---- v5.23: filtro "por horário" em todas as abas de sugestões (genérico, via DOM) ----
+// ---- v5.23/v5.24: barra por horário + conferência (green/red) em todas as abas de sugestões ----
 const HR_RE = /\b([01]\d|2[0-3]):[0-5]\d\b/;
-const HR_ABAS = [['td-lista','Top do dia'],['rk-lista','Ranking'],['m0-lista','Método 0x0'],['gl-lista','Tendência de gols'],['al-lista','Alavancagem'],['a10-lista','Aposta Nota 10'],['n10-lista','Só Nota 10']];
+// [id da lista, usa filtro de horário, usa botão de conferir]
+const HR_ABAS = [
+  ['td-lista',1,1],['rk-lista',1,1],['m0-lista',1,1],['gl-lista',1,0],['al-lista',1,1],
+  ['a10-lista',1,0],['n10-lista',1,0],
+  ['su-lista',0,1],['cp-lista',0,1],['su-rankings',0,1],
+  ['punter-resultado',1,1],['punter-td-resultado',1,1],['pr-resultado',1,1]
+];
 function hrItens(box){
   let kids = [...box.children].filter(e => !/^H\d$/.test(e.tagName) && HR_RE.test(e.textContent||''));
   if (kids.length === 1){
     const fundo = [...kids[0].children].filter(e => HR_RE.test(e.textContent||''));
     if (fundo.length > 1) return fundo;
   }
-  return kids;
+  if (kids.length) return kids;
+  return [...box.querySelectorAll('tr')].filter(r => !r.querySelector('th') && HR_RE.test(r.textContent||''));
 }
 function hrAplicar(id){
-  const box = $(id), bar = $('hr-'+id); if (!box || !bar) return;
+  const box = $(id), bar = $('hr-'+id); if (!box || !bar || !bar.querySelector('.hr-de')) return;
   const de = bar.querySelector('.hr-de').value, ate = bar.querySelector('.hr-ate').value, ordem = bar.querySelector('.hr-ordem').value;
   const itens = hrItens(box); if (!itens.length){ bar.querySelector('.hr-cont').textContent=''; return; }
   itens.forEach((e,i) => { if (e.dataset.o === undefined) e.dataset.o = i; });
   const hora = e => (e.textContent.match(HR_RE)||[''])[0];
   let vis = 0;
-  itens.forEach(e => {
-    const h = hora(e);
-    const ok = (!de || h >= de) && (!ate || h <= ate);
-    e.style.display = ok ? '' : 'none'; if (ok) vis++;
-  });
-  const ord = [...itens].sort((a,b) => ordem==='hora' ? (hora(a).localeCompare(hora(b)) || a.dataset.o-b.dataset.o) : a.dataset.o-b.dataset.o);
-  const pai = itens[0].parentNode, ref = itens[itens.length-1].nextSibling;
+  itens.forEach(e => { const h = hora(e); const ok = (!de || h >= de) && (!ate || h <= ate); e.style.display = ok ? '' : 'none'; if (ok) vis++; });
   hrObs.get(id)?.disconnect();
-  ord.forEach(e => pai.insertBefore(e, ref));
-  hrObs.get(id)?.observe(box,{childList:true,subtree:false});
+  const grupos = new Map(); itens.forEach(e => { if (!grupos.has(e.parentNode)) grupos.set(e.parentNode, []); grupos.get(e.parentNode).push(e); });
+  grupos.forEach((lista, pai) => {
+    const ref = lista[lista.length-1].nextSibling;
+    lista.sort((x,y) => ordem==='hora' ? (hora(x).localeCompare(hora(y)) || x.dataset.o-y.dataset.o) : x.dataset.o-y.dataset.o)
+         .forEach(e => pai.insertBefore(e, ref));
+  });
+  hrObs.get(id)?.observe(box,{childList:true});
   bar.querySelector('.hr-cont').textContent = (de||ate||ordem==='hora') ? `${vis} de ${itens.length} jogos` : '';
 }
 const hrObs = new Map();
+
+// ---- conferência dos resultados ----
+function cfArgs(txt){
+  const i = txt.indexOf('salvarSugestao('); if (i < 0) return null;
+  let j = i + 15, out = [], cur = '', q = null, esc = false, started = false;
+  for (; j < txt.length; j++){
+    const c = txt[j];
+    if (q){
+      if (esc){ cur += c; esc = false; } else if (c === '\\') esc = true; else if (c === q) q = null; else cur += c;
+      continue;
+    }
+    if (c === "'" || c === '"'){ q = c; started = true; continue; }
+    if (c === ',' ){ out.push(started ? cur : cur.trim()); cur=''; started=false; continue; }
+    if (c === ')') { out.push(started ? cur : cur.trim()); break; }
+    cur += c;
+  }
+  return out;
+}
+function cfMercado(m){ return String(m||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim(); }
+function cfApurar(mercado, gm, gv, fx){
+  const M = cfMercado(mercado);
+  const o = (typeof oddsMap !== 'undefined' && oddsMap[fx]) || null;
+  const favCasa = o && o.odd_home != null && o.odd_away != null ? o.odd_home <= o.odd_away : null;
+  if (favCasa !== null){
+    if (M === 'BACK FAVORITO') return (favCasa ? gm > gv : gv > gm) ? 'GREEN' : 'RED';
+    if (M === 'LAY ZEBRA') return (favCasa ? gv > gm : gm > gv) ? 'RED' : 'GREEN';
+  }
+  let r = confereMercado(M, gm, gv);
+  if (!r){ const m2 = M.match(/^(OVER|UNDER) (\d\.\d)/); if (m2){ const t = gm+gv, l = parseFloat(m2[2]); r = (m2[1]==='OVER' ? t > l : t < l) ? 'GREEN' : 'RED'; } }
+  return r;
+}
+async function cfConferir(id){
+  const box = $(id), bar = $('hr-'+id); if (!box || !bar) return;
+  const btn = bar.querySelector('.cf-btn'), out = bar.querySelector('.cf-res');
+  const botoes = [...box.querySelectorAll('[onclick*="salvarSugestao("]')];
+  if (!botoes.length){ out.textContent = 'Nada para conferir. Gere a lista primeiro.'; return; }
+  btn.disabled = true; btn.textContent = '⏳ Conferindo...';
+  try{
+    const vistos = new Set();
+    const itens = botoes.filter(b => { const c = b.closest('tr, .mercado, .semaforo > div') || b.parentNode; if (vistos.has(c)) return false; vistos.add(c); return true; })
+      .map(b => ({ b, a: cfArgs(b.getAttribute('onclick')||'') })).filter(x => x.a && x.a.length >= 10);
+    const dataDe = a => (a[8] && /^\d{4}-\d{2}-\d{2}$/.test(a[8])) ? a[8] : ((gradeJogos.find(g => String(g.fixture_id) === String(a[9])) || {}).data_jogo || hojeISO());
+    const dias = [...new Set(itens.map(x => dataDe(x.a)))];
+    const porDia = {};
+    for (const d of dias){ try{ const rg = await chamarEdge({ acao:'grade', data:d, forcar:1 }); porDia[d] = rg.jogos || []; }catch(_){ porDia[d] = []; } }
+    const norm = t => (t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    let g = 0, r = 0, pend = 0, sem = 0;
+    itens.forEach(({ b, a }) => {
+      const lista = porDia[dataDe(a)] || [];
+      let jg = lista.find(x => a[9] && String(x.fixture_id) === String(a[9]));
+      if (!jg) jg = lista.find(x => norm(x.mandante) === norm(a[0]) && norm(x.visitante) === norm(a[1]));
+      let ant = b.nextElementSibling; if (ant && ant.classList.contains('cf-badge')) ant.remove();
+      let html = '';
+      if (!jg || !['FT','AET','PEN'].includes(jg.status)){ pend++; html = `<span class="cf-badge" style="margin-left:6px;font-size:11.5px;color:var(--chalk-dim)">⏳ ${jg && jg.placar ? 'em andamento ' + jg.placar : 'sem resultado ainda'}</span>`; }
+      else {
+        let gm = jg.gols_mandante, gv = jg.gols_visitante;
+        if (gm == null || gv == null){ const pp = (jg.placar||'').split('x').map(Number); gm = pp[0]; gv = pp[1]; }
+        const res = (gm != null && !isNaN(gm)) ? cfApurar(a[3], gm, gv, a[9]) : null;
+        if (res === 'GREEN'){ g++; html = `<span class="cf-badge" style="margin-left:6px;background:var(--green);color:var(--pitch);padding:2px 8px;border-radius:6px;font-weight:700;font-size:12px">GREEN ${gm}x${gv}</span>`; }
+        else if (res === 'RED'){ r++; html = `<span class="cf-badge" style="margin-left:6px;background:var(--red);color:var(--pitch);padding:2px 8px;border-radius:6px;font-weight:700;font-size:12px">RED ${gm}x${gv}</span>`; }
+        else { sem++; html = `<span class="cf-badge" style="margin-left:6px;font-size:11.5px;color:var(--chalk-dim)">placar ${gm}x${gv} (mercado sem apuração)</span>`; }
+      }
+      b.insertAdjacentHTML('afterend', html);
+    });
+    const tot = g + r;
+    out.innerHTML = `<b style="color:var(--green)">${g} green</b> · <b style="color:var(--red)">${r} red</b>${tot?` · ${Math.round(g/tot*100)}% de acerto`:''} · ⏳ ${pend} pendente(s)${sem?` · ${sem} sem apuração`:''}`;
+  }catch(e){ out.textContent = 'Erro: ' + e.message; }
+  finally{ btn.disabled = false; btn.textContent = '✅ Conferir resultados'; }
+}
+window.cfConferir = cfConferir;
+
 function hrIniciar(){
-  HR_ABAS.forEach(([id,nome]) => {
+  HR_ABAS.forEach(([id,comHora,comConf]) => {
     const box = $(id); if (!box || $('hr-'+id)) return;
-    box.insertAdjacentHTML('beforebegin', `<div id="hr-${id}" class="hr-bar" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 10px">
-      <div><label>Horário livre: das</label><input type="time" class="hr-de" style="width:auto"></div>
+    const hora = comHora ? `<div><label>Horário livre: das</label><input type="time" class="hr-de" style="width:auto"></div>
       <div><label>até</label><input type="time" class="hr-ate" style="width:auto"></div>
       <div><label>Ordenar</label><select class="hr-ordem" style="width:auto"><option value="nota">Ordem original</option><option value="hora">Por horário</option></select></div>
-      <button class="mini hr-limpar" type="button">Limpar</button><span class="hr-cont" style="font-size:12.5px;color:var(--chalk-dim)"></span></div>`);
+      <button class="mini hr-limpar" type="button">Limpar</button><span class="hr-cont" style="font-size:12.5px;color:var(--chalk-dim)"></span>` : '';
+    const conf = comConf ? `<button class="mini cf-btn" type="button" style="border-color:var(--green);color:var(--green)">✅ Conferir resultados</button><span class="cf-res" style="font-size:12.5px"></span>` : '';
+    box.insertAdjacentHTML('beforebegin', `<div id="hr-${id}" class="hr-bar" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:6px 0 10px">${hora}${conf}</div>`);
     const bar = $('hr-'+id);
-    bar.querySelectorAll('input,select').forEach(el => { el.addEventListener('change', () => hrAplicar(id)); el.addEventListener('input', () => hrAplicar(id)); });
-    bar.querySelector('.hr-limpar').addEventListener('click', () => { bar.querySelector('.hr-de').value=''; bar.querySelector('.hr-ate').value=''; bar.querySelector('.hr-ordem').value='nota'; hrAplicar(id); });
-    const ob = new MutationObserver(() => hrAplicar(id)); hrObs.set(id, ob); ob.observe(box,{childList:true});
+    if (comHora){
+      bar.querySelectorAll('input,select').forEach(el => { el.addEventListener('change', () => hrAplicar(id)); el.addEventListener('input', () => hrAplicar(id)); });
+      bar.querySelector('.hr-limpar').addEventListener('click', () => { bar.querySelector('.hr-de').value=''; bar.querySelector('.hr-ate').value=''; bar.querySelector('.hr-ordem').value='nota'; hrAplicar(id); });
+      const ob = new MutationObserver(() => hrAplicar(id)); hrObs.set(id, ob); ob.observe(box,{childList:true});
+    }
+    if (comConf){
+      bar.querySelector('.cf-btn').addEventListener('click', () => cfConferir(id));
+      new MutationObserver(() => { const r = bar.querySelector('.cf-res'); if (r) r.textContent = ''; }).observe(box,{childList:true});
+    }
   });
 }
 window.hrAplicar = hrAplicar;
