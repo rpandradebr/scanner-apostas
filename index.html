@@ -1502,6 +1502,7 @@
 
     <div class="tabela-scroll"><table class="comp" style="font-size:13px">
       <tr><th style="text-align:center;white-space:nowrap">Versão</th><th style="text-align:left">O que mudou</th></tr>
+      <tr><td class="valor" style="text-align:center"><b>v5.22</b></td><td><b>Rankings por mercado com horário livre</b>: filtro de/até e ordenação por horário, mantendo o mercado aberto.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.21</b></td><td><b>Odd da Ticklay ao lado de cada sugestão</b>: Back Favorito, Lay Zebra, Lay 0x1 e 1x0, Over/Under 0.5 a 4.5 e Ambas Marcam. Aparece nas Sugestões, Top do dia, Ranking, Por campeonato, Alavancagem, Método 0x0, Tendência de gols, Aposta Nota 10 e Resumo de mercados. Exige redeploy da Edge scanner.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.20</b></td><td><b>Odds de lay da Ticklay</b> ao lado dos jogos: Lay 0x1, Lay 1x0 e Lay do favorito, na Grade do dia, nas Sugestões e no Ranking. Botão <b>🔁 Odds de lay (Ticklay)</b> atualiza. Exige redeploy da Edge scanner.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.19</b></td><td>Nova aba <b>🏆 Por campeonato</b> no grupo Trader: clique em um campeonato do dia e gere as sugestões só dele, com todos os jogos analisados, visão por nota ou por horário e janela de horário livre.</td></tr>
@@ -2145,7 +2146,7 @@ function filtraPrincipais(jogos, checkboxId){
 // ==========================================================
 // CONFIGURAÇÃO — preencha com os dados do SEU projeto Supabase
 // ==========================================================
-const APP_VERSAO = "v5.21";
+const APP_VERSAO = "v5.22";
 const SUPABASE_URL = "https://numdfazhxvykfemnvtxf.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_bGpo0XBNosRx9H4vwvPvvA_uPQL6Nph";
 const EDGE_URL = SUPABASE_URL + "/functions/v1/scanner";
@@ -6043,6 +6044,14 @@ window.salvarSugestao = salvarSugestao;
 
 let analisadosSug = [];
 function mediaPct(c, campo){ return Math.round((c.em[campo] + c.ev[campo]) / 2); }
+window._rkSug = window._rkSug || { de:'', ate:'', ordem:'nota', aba:'' };
+function rkSugMudou(){
+  window._rkSug.de = $('rks-de').value; window._rkSug.ate = $('rks-ate').value; window._rkSug.ordem = $('rks-ordem').value;
+  const ativa = document.querySelector('.rk-corpo[style*="block"]'); window._rkSug.aba = ativa ? ativa.id.replace('rkc-','') : '';
+  desenharRankingsSug();
+}
+function rkSugLimpar(){ $('rks-de').value=''; $('rks-ate').value=''; rkSugMudou(); }
+window.rkSugMudou = rkSugMudou; window.rkSugLimpar = rkSugLimpar;
 function desenharRankingsSug(){
   if (!analisadosSug.length){ $('su-rankings').innerHTML=''; return; }
   const mercadosRank = [
@@ -6127,13 +6136,18 @@ function desenharRankingsSug(){
       .sort((a,b) => b.v - a.v);
     // lays "muito favorito" só fazem sentido com nota > 0 (jogo que se qualificou pelas odds)
     if (ehMF) lista = lista.filter(x => x.v > 0);
-    lista = lista.slice(0, 15);
+    { const f = window._rkSug;
+      if (f.de)  lista = lista.filter(x => (x.c.j.hora||'') >= f.de);
+      if (f.ate) lista = lista.filter(x => (x.c.j.hora||'') <= f.ate);
+      lista = lista.slice(0, 15);
+      if (f.ordem === 'hora') lista.sort((a,b) => (a.c.j.hora||'').localeCompare(b.c.j.hora||'') || b.v - a.v); }
     const avisoMF = ehMF && !lista.length
       ? '<p class="msg-vazia">Nenhum jogo do dia tem um favorito forte o suficiente para este mercado. Ele exige um <b>favorito muito claro</b> (odd ≤ 1.65) que marca muito e um adversário que sofre muito. É um filtro rigoroso — é normal ficar vazio em dias sem favoritões.</p>'
       : '';
     corpo += `<div class="rk-corpo" id="rkc-${m.id}" style="display:${i===0?'block':'none'}">
       <p style="font-size:12.5px;color:var(--chalk-dim);margin:6px 0">${m.dica} · média dos últimos 20 jogos de cada equipe.</p>
       ${avisoMF}
+      ${(!lista.length && !ehMF) ? '<p class="msg-vazia">Nenhum jogo nesse intervalo de horário.</p>' : ''}
       <div class="tabela-scroll" style="${ehMF && !lista.length ? 'display:none' : ''}"><table>
       <tr><th>Hora</th><th>Ao vivo</th><th>Liga</th><th>Confronto</th><th>${ehLay?'Nota':m.titulo.replace(/^[^ ]+ /,'')}</th><th>Detalhe</th><th>Salvar</th></tr>
       ${lista.map(x => {
@@ -6160,9 +6174,15 @@ function desenharRankingsSug(){
       </table></div></div>`;
   });
   $('su-rankings').innerHTML = `<h3>Rankings por mercado (${analisadosSug.length} jogos analisados)</h3>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin:8px 0">
+      <div><label for="rks-de">Horário livre: das</label><input type="time" id="rks-de" value="${window._rkSug.de}" style="width:auto" onchange="rkSugMudou()"></div>
+      <div><label for="rks-ate">até</label><input type="time" id="rks-ate" value="${window._rkSug.ate}" style="width:auto" onchange="rkSugMudou()"></div>
+      <div><label for="rks-ordem">Ordenar</label><select id="rks-ordem" style="width:auto" onchange="rkSugMudou()"><option value="nota"${window._rkSug.ordem==='nota'?' selected':''}>Melhor nota</option><option value="hora"${window._rkSug.ordem==='hora'?' selected':''}>Por horário</option></select></div>
+      <button class="mini" onclick="rkSugLimpar()">Limpar</button></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">${abas}</div>${corpo}
     <p style="font-size:12px;color:var(--chalk-dim);margin-top:10px">Ranking estatístico pelo histórico — clique no jogo para a ficha completa e confira as odds antes de operar.</p>`;
 
+  if (window._rkSug.aba && $('rkc-'+window._rkSug.aba)) trocaRanking(window._rkSug.aba);
   // alimenta o funil "Só Nota 10": top 5 de cada mercado dos rankings
   if (typeof coletarTop5PorMercado === 'function'){
     const doRanking = [];
