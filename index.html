@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>try{document.documentElement.dataset.tema = localStorage.getItem('rpa_tema') || 'vinho';}catch(_){document.documentElement.dataset.tema='vinho';}</script>
 <style>
   :root{
     --pitch:#0F2418; --pitch-2:#16311F; --card:#1C3A28; --card-2:#234731;
@@ -15,7 +16,23 @@
     --amber:#FFC53D; --amber-deep:#E5A414;
     --green:#4CC470; --red:#FF6B57; --yellow:#FFC53D;
     --radius:12px;
+    --ln:237,234,224;
+    --dzb:#12304a; --dzbd:#2f6a9e; --dzt:#a9d3f5; --dzh:#1d4d78; --cardhover:#12321f;
   }
+  :root[data-tema="vinho"]{
+    --pitch:#F6F3EE; --pitch-2:#F3F0EA; --card:#FFFFFF; --card-2:#F3EEE5;
+    --chalk:#1F1D1A; --chalk-dim:#6F6A60;
+    --amber:#7D2A3A; --amber-deep:#5F1F2C;
+    --green:#2F7A54; --red:#B3382C; --yellow:#B07A1A;
+    --ln:31,29,26;
+    --dzb:#F1ECE3; --dzbd:#DDD5C6; --dzt:#4D473C; --dzh:#E8E1D4; --cardhover:#F6F0E6;
+  }
+  :root[data-tema="vinho"] body::before{opacity:.07}
+  :root[data-tema="vinho"] h2,:root[data-tema="vinho"] h3{font-family:Georgia,'Times New Roman',serif;text-transform:none;font-weight:700;letter-spacing:0}
+  :root[data-tema="vinho"] h2{font-size:26px}
+  :root[data-tema="vinho"] section{box-shadow:0 1px 2px rgba(31,29,26,.06)}
+  :root[data-tema="vinho"] nav{box-shadow:4px 0 24px rgba(31,29,26,.12)}
+  .tema-btn{position:fixed;right:14px;bottom:14px;z-index:900;width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid rgba(var(--ln),.25);color:var(--chalk);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.2)}
   *{box-sizing:border-box;margin:0;padding:0}
   body{
     background:repeating-linear-gradient(90deg,var(--pitch) 0 120px,var(--pitch-2) 120px 240px);
@@ -40,7 +57,7 @@
   /* Botão hambúrguer */
   .hamburguer{
     display:flex;flex-direction:column;justify-content:center;gap:5px;
-    width:44px;height:44px;background:var(--card);border:1px solid rgba(237,234,224,.15);
+    width:44px;height:44px;background:var(--card);border:1px solid rgba(var(--ln),.15);
     border-radius:10px;cursor:pointer;padding:0 10px;flex-shrink:0;transition:all .15s;
   }
   .hamburguer:hover{border-color:var(--amber)}
@@ -52,7 +69,7 @@
   /* Abas — agora painel lateral deslizante */
   nav{
     position:fixed;top:0;left:0;height:100vh;width:280px;max-width:85vw;
-    background:var(--card);border-right:1px solid rgba(237,234,224,.15);
+    background:var(--card);border-right:1px solid rgba(var(--ln),.15);
     display:flex;flex-direction:column;gap:6px;padding:70px 14px 20px;
     overflow-y:auto;z-index:1000;transform:translateX(-100%);
     transition:transform .28s cubic-bezier(.4,0,.2,1);box-shadow:4px 0 24px rgba(0,0,0,.3);
@@ -64,7 +81,7 @@
     background:transparent;color:var(--chalk-dim);border:1px solid transparent;
     border-radius:8px;padding:11px 14px;cursor:pointer;transition:all .15s;white-space:nowrap;
   }
-  nav button:hover{background:rgba(237,234,224,.06);color:var(--chalk)}
+  nav button:hover{background:rgba(var(--ln),.06);color:var(--chalk)}
   nav button.on{background:var(--amber);color:var(--pitch);border-color:var(--amber)}
   nav button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
   /* Overlay escuro atrás do menu */
@@ -81,16 +98,16 @@
     font-family:'Saira Condensed',sans-serif;font-weight:700;font-size:15px;
     text-transform:uppercase;letter-spacing:.05em;color:var(--amber);
     padding:11px 14px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;
-    background:rgba(237,234,224,.06);border-radius:8px;transition:background .15s;user-select:none;
+    background:rgba(var(--ln),.06);border-radius:8px;transition:background .15s;user-select:none;
   }
-  .menu-grupo-titulo:hover{background:rgba(237,234,224,.1)}
+  .menu-grupo-titulo:hover{background:rgba(var(--ln),.1)}
   .menu-seta{font-size:11px;transition:transform .2s;flex-shrink:0}
   .menu-grupo.fechado .menu-seta{transform:rotate(-90deg)}
-  .menu-grupo-itens{display:flex;flex-direction:column;gap:3px;padding:4px 0 6px 8px;margin-top:3px;border-left:2px solid rgba(237,234,224,.1);margin-left:6px}
+  .menu-grupo-itens{display:flex;flex-direction:column;gap:3px;padding:4px 0 6px 8px;margin-top:3px;border-left:2px solid rgba(var(--ln),.1);margin-left:6px}
   .menu-grupo.fechado .menu-grupo-itens{display:none}
   .menu-grupo-itens button{font-size:14.5px;padding:9px 12px}
 
-  section{display:none;background:var(--card);border:1px solid rgba(237,234,224,.14);
+  section{display:none;background:var(--card);border:1px solid rgba(var(--ln),.14);
     border-radius:var(--radius);padding:20px}
   section.on{display:block}
   h2{font-family:'Saira Condensed',sans-serif;font-weight:800;font-size:24px;
@@ -101,7 +118,7 @@
     letter-spacing:.14em;text-transform:uppercase;color:var(--chalk-dim);margin-bottom:5px}
   input,select,textarea{
     width:100%;background:var(--pitch);color:var(--chalk);
-    border:1px solid rgba(237,234,224,.18);border-radius:9px;
+    border:1px solid rgba(var(--ln),.18);border-radius:9px;
     padding:10px 12px;font-size:15px;font-family:inherit;
   }
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--amber)}
@@ -117,15 +134,15 @@
   }
   button.acao:hover{background:var(--amber-deep)}
   button.acao:disabled{opacity:.55;cursor:wait}
-  button.mini{background:transparent;border:1px solid rgba(237,234,224,.3);color:var(--chalk-dim);
+  button.mini{background:transparent;border:1px solid rgba(var(--ln),.3);color:var(--chalk-dim);
     border-radius:8px;padding:5px 10px;font-size:12.5px;cursor:pointer;font-family:inherit}
   button.mini:hover{border-color:var(--amber);color:var(--amber)}
 
   table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:12px}
   th{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.12em;
      text-transform:uppercase;color:var(--chalk-dim);text-align:left;
-     padding:8px 8px;border-bottom:1px solid rgba(237,234,224,.25)}
-  td{padding:8px;border-bottom:1px solid rgba(237,234,224,.09);vertical-align:top}
+     padding:8px 8px;border-bottom:1px solid rgba(var(--ln),.25)}
+  td{padding:8px;border-bottom:1px solid rgba(var(--ln),.09);vertical-align:top}
   tr.clicavel{cursor:pointer} tr.clicavel:hover td{background:var(--card-2)}
   .tabela-scroll{overflow-x:auto}
 
@@ -138,7 +155,7 @@
   .semaforo{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
   .mercado{background:var(--pitch);border-radius:10px;padding:14px;border-left:5px solid var(--chalk-dim)}
   .n10-card{cursor:pointer;transition:background .12s,transform .12s}
-  .n10-card:hover{background:#12321f;transform:translateX(2px)}
+  .n10-card:hover{background:var(--cardhover);transform:translateX(2px)}
   .n10-abrir{font-size:11px;color:var(--chalk-dim);font-weight:400;white-space:nowrap}
   .n10-card:hover .n10-abrir{color:var(--amber)}
   .mercado.verde{border-left-color:var(--green)}
@@ -162,12 +179,12 @@
   .stat span{font-size:11.5px;color:var(--chalk-dim);text-transform:uppercase;
     font-family:'IBM Plex Mono',monospace;letter-spacing:.08em}
 
-  details.grupo{background:var(--pitch);border:1px solid rgba(237,234,224,.12);border-radius:10px;margin:8px 0;overflow:hidden}
+  details.grupo{background:var(--pitch);border:1px solid rgba(var(--ln),.12);border-radius:10px;margin:8px 0;overflow:hidden}
   details.grupo summary{cursor:pointer;padding:11px 14px;font-family:'Saira Condensed',sans-serif;
     font-weight:600;font-size:17px;text-transform:uppercase;letter-spacing:.03em;list-style:none;
     display:flex;justify-content:space-between;align-items:center;gap:10px}
   details.grupo summary::-webkit-details-marker{display:none}
-  details.grupo[open] summary{color:var(--amber);border-bottom:1px dashed rgba(237,234,224,.15)}
+  details.grupo[open] summary{color:var(--amber);border-bottom:1px dashed rgba(var(--ln),.15)}
   .badge{font-family:'IBM Plex Mono',monospace;font-size:11px;background:var(--card-2);
     border-radius:20px;padding:2px 10px;color:var(--chalk-dim)}
   .dot{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;
@@ -176,12 +193,12 @@
   .dot.e{background:rgba(185,196,180,.16);color:var(--chalk-dim)}
   .dot.d{background:rgba(255,107,87,.2);color:var(--red)}
   table.comp{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0}
-  table.comp td, table.comp th{padding:7px 10px;border-bottom:1px solid rgba(237,234,224,.09)}
+  table.comp td, table.comp th{padding:7px 10px;border-bottom:1px solid rgba(var(--ln),.09)}
   table.comp td.rotulo{color:var(--chalk-dim);font-size:12.5px}
   table.comp td.valor{font-family:'IBM Plex Mono',monospace;text-align:center;width:110px}
   table.comp td.best{color:var(--green);font-weight:600}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-  .chip{background:var(--pitch);border:1px solid rgba(237,234,224,.15);border-radius:20px;
+  .chip{background:var(--pitch);border:1px solid rgba(var(--ln),.15);border-radius:20px;
     padding:5px 12px;font-size:12.5px}
   .chip b{color:var(--amber)}
   .ultimos{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--chalk-dim);margin:4px 0 8px}
@@ -196,10 +213,10 @@
 .ajuda-dl dt { color: var(--amber); font-weight: 600; margin-top: 12px; }
 .ajuda-dl dd { margin: 2px 0 0 0; color: var(--chalk-dim); line-height: 1.5; }
   /* ---- Tela do jogo (v4.67) ---- */
-  .jg-topo{background:var(--pitch);border:1px solid rgba(237,234,224,.12);border-radius:var(--radius);padding:12px 16px 10px;margin-bottom:12px}
+  .jg-topo{background:var(--pitch);border:1px solid rgba(var(--ln),.12);border-radius:var(--radius);padding:12px 16px 10px;margin-bottom:12px}
   .jg-topo-linha{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
   .jg-liga{font-size:13.5px;color:var(--chalk);flex:1;text-align:center}
-  .jg-selo{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;border:1px solid rgba(237,234,224,.3);color:var(--chalk-dim);border-radius:6px;padding:3px 8px}
+  .jg-selo{font-family:'IBM Plex Mono',monospace;font-size:10.5px;letter-spacing:.1em;border:1px solid rgba(var(--ln),.3);color:var(--chalk-dim);border-radius:6px;padding:3px 8px}
   .jg-selo.pre{border-color:var(--green);color:var(--green)}
   .jg-selo.vivo{border-color:var(--red);color:var(--red)}
   .jg-times{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin:14px 0 8px}
@@ -209,13 +226,13 @@
   .jg-hora{font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--chalk)}
   .jg-placar{font-family:'Saira Condensed',sans-serif;font-size:30px;font-weight:800;color:var(--amber);line-height:1.1;margin:2px 0}
   .jg-odd{display:inline-block;margin-top:6px;background:var(--card-2);border-radius:999px;padding:3px 12px;font-family:'IBM Plex Mono',monospace;font-size:13.5px;font-weight:700}
-  .jg-rodape-odds{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--chalk-dim);border-top:1px solid rgba(237,234,224,.08);padding-top:8px}
+  .jg-rodape-odds{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--chalk-dim);border-top:1px solid rgba(var(--ln),.08);padding-top:8px}
   .jg-rodape-odds b{color:var(--chalk)}
   .jg-principais{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-  .jg-btn-principal{background:var(--card-2);border:1px solid rgba(237,234,224,.15);color:var(--chalk);border-radius:999px;padding:8px 16px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .jg-btn-principal{background:var(--card-2);border:1px solid rgba(var(--ln),.15);color:var(--chalk);border-radius:999px;padding:8px 16px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit}
   .jg-btn-principal:hover{border-color:var(--amber)}
   .jg-btn-principal.on{background:var(--green);color:var(--pitch);border-color:var(--green)}
-  .jg-subabas{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;border-bottom:1px solid rgba(237,234,224,.12);margin-bottom:14px}
+  .jg-subabas{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;border-bottom:1px solid rgba(var(--ln),.12);margin-bottom:14px}
   .jg-sub{background:transparent;border:none;border-bottom:3px solid transparent;color:var(--chalk-dim);padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
   .jg-sub:hover{color:var(--chalk)}
   .jg-sub.on{color:var(--pitch);background:var(--green);border-radius:8px 8px 0 0}
@@ -232,7 +249,7 @@
   .jg-sinal.amarelo{background:rgba(255,197,61,.18);color:var(--amber)}
   .jg-sinal.vermelho{background:rgba(255,107,87,.18);color:var(--red)}
   .jg-filtros{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
-  .jg-filtro{background:var(--card-2);border:1px solid rgba(237,234,224,.15);color:var(--chalk);border-radius:6px;padding:5px 10px;font-size:11.5px;font-weight:700;letter-spacing:.04em;cursor:pointer;font-family:inherit}
+  .jg-filtro{background:var(--card-2);border:1px solid rgba(var(--ln),.15);color:var(--chalk);border-radius:6px;padding:5px 10px;font-size:11.5px;font-weight:700;letter-spacing:.04em;cursor:pointer;font-family:inherit}
   .jg-filtro.on{background:var(--green);color:var(--pitch);border-color:var(--green)}
   .jg-barra{background:#1f7a3f;color:#fff;text-align:center;font-weight:700;font-size:15px;padding:6px 10px;border-radius:6px;margin-top:12px}
   .jg-barra.azul{background:#1f5f8a}
@@ -254,14 +271,14 @@
   .jg-eu{font-weight:700;color:var(--chalk)}
   .jg-res{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:5px;font-size:11px;font-weight:800}
   .jg-res.v{background:var(--green);color:var(--pitch)} .jg-res.d{background:var(--red);color:#fff} .jg-res.e{background:var(--amber);color:var(--pitch)}
-  .jg-race-resumo{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--chalk-dim);margin-top:8px;padding-top:8px;border-top:1px solid rgba(237,234,224,.08)}
+  .jg-race-resumo{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--chalk-dim);margin-top:8px;padding-top:8px;border-top:1px solid rgba(var(--ln),.08)}
   .jg-h2h-placar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px}
   .jg-h2h-lado{background:var(--pitch);border-radius:9px;padding:10px;text-align:center}
   .jg-h2h-lado b{font-family:'Saira Condensed',sans-serif;font-size:28px;color:var(--amber);display:block;line-height:1}
   .jg-h2h-lado span{font-size:11.5px;color:var(--chalk-dim);text-transform:uppercase}
   @media(max-width:760px){.jg-race-grid{grid-template-columns:1fr}.jg-nome{font-size:19px}.jg-cards{grid-template-columns:1fr}}
   /* ---- Resumo (v4.94) — cards estilo props ---- */
-  .rs-card{background:var(--pitch);border:1px solid rgba(237,234,224,.1);border-radius:14px;padding:16px;margin-bottom:14px}
+  .rs-card{background:var(--pitch);border:1px solid rgba(var(--ln),.1);border-radius:14px;padding:16px;margin-bottom:14px}
   .rs-destaque{border-color:rgba(76,196,112,.4)}
   .rs-h2{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--chalk-dim);margin-bottom:12px}
   .rs-mercado{display:flex;align-items:center;gap:10px;background:rgba(76,196,112,.12);border:1px solid rgba(76,196,112,.35);border-radius:11px;padding:10px 14px;margin-bottom:14px;font-size:15px}
@@ -279,13 +296,13 @@
   .rs-chart-tit{font-size:11.5px;font-weight:700;color:var(--chalk-dim);margin:12px 0 4px;display:flex;align-items:center;gap:6px}
   .rs-chart-tit span{margin-left:auto;font-weight:400;font-size:10.5px}
   .rs-chart{position:relative}
-  .rs-linha{position:absolute;left:0;right:0;border-top:2px dashed rgba(237,234,224,.35);z-index:1;pointer-events:none}
+  .rs-linha{position:absolute;left:0;right:0;border-top:2px dashed rgba(var(--ln),.35);z-index:1;pointer-events:none}
   .rs-barras{display:flex;align-items:flex-end;gap:4px;height:130px}
   .rs-b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:0}
   .rs-b i{display:block;border-radius:4px 4px 0 0;min-height:6px}
   .rs-bn{font-size:10.5px;font-weight:700;text-align:center;margin-top:3px;font-family:'IBM Plex Mono',monospace}
   .rs-bd{font-size:8px;color:var(--chalk-dim);text-align:center;line-height:1.25;margin-top:1px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-  .rs-recortes{display:flex;margin-top:12px;border-top:1px solid rgba(237,234,224,.1)}
+  .rs-recortes{display:flex;margin-top:12px;border-top:1px solid rgba(var(--ln),.1)}
   .rs-rec{flex:1;text-align:center;padding:9px 2px 0}
   .rs-rec.on{border-bottom:2px solid var(--green)}
   .rs-r1{font-size:9.5px;color:var(--chalk-dim);letter-spacing:.05em}
@@ -299,16 +316,16 @@
   .rs-ptag{margin-left:auto;font-size:10px;font-weight:800;letter-spacing:.05em}
   .rs-pdesc{font-size:10.5px;color:var(--chalk-dim);margin:2px 0 7px}
   .rs-pdesc b{color:var(--chalk)}
-  .rs-pbar{height:6px;background:rgba(237,234,224,.09);border-radius:4px;overflow:hidden}
+  .rs-pbar{height:6px;background:rgba(var(--ln),.09);border-radius:4px;overflow:hidden}
   .rs-pbar i{display:block;height:100%;border-radius:4px}
   .rs-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .rs-gm{background:var(--card-2);border-radius:10px;padding:9px 12px}
-  .rs-gm-link{cursor:pointer;border:1px dashed rgba(237,234,224,.2)}
+  .rs-gm-link{cursor:pointer;border:1px dashed rgba(var(--ln),.2)}
   .rs-gt{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700}
   .rs-gt b{font-family:'Saira Condensed',sans-serif;font-size:16px}
   .rs-gt b.v{color:var(--green)} .rs-gt b.n{color:var(--amber)} .rs-gt b.r{color:var(--red)}
   .rs-gl{font-size:10px;color:var(--chalk-dim)}
-  .rs-gb{height:4px;background:rgba(237,234,224,.09);border-radius:3px;margin-top:6px;overflow:hidden}
+  .rs-gb{height:4px;background:rgba(var(--ln),.09);border-radius:3px;margin-top:6px;overflow:hidden}
   .rs-gb i{display:block;height:100%;border-radius:3px}
   .rs-nota-pe{font-size:10.5px;color:var(--chalk-dim);margin-top:10px}
   .rs-sug{display:flex;align-items:center;gap:12px;background:var(--card-2);border-radius:10px;padding:10px 14px;margin-bottom:8px}
@@ -322,7 +339,7 @@
   /* ---- Login (v4.96) ---- */
   #login-overlay{position:fixed;inset:0;z-index:99999;background:var(--pitch);display:none;
     align-items:center;justify-content:center;padding:20px}
-  #login-caixa{width:100%;max-width:380px;background:var(--card);border:1px solid rgba(237,234,224,.12);
+  #login-caixa{width:100%;max-width:380px;background:var(--card);border:1px solid rgba(var(--ln),.12);
     border-radius:16px;padding:28px 26px;text-align:center}
   #login-caixa h1{font-family:'Saira Condensed',sans-serif;font-size:26px;text-transform:uppercase;
     letter-spacing:.02em;margin:14px 0 4px}
@@ -331,7 +348,7 @@
   #login-caixa label{display:block;text-align:left;font-size:11px;letter-spacing:.08em;
     text-transform:uppercase;color:var(--chalk-dim);margin:0 0 5px}
   #login-caixa input{width:100%;padding:11px 13px;margin-bottom:14px;background:var(--pitch);
-    border:1px solid rgba(237,234,224,.18);border-radius:9px;color:var(--chalk);font-size:15px;font-family:inherit}
+    border:1px solid rgba(var(--ln),.18);border-radius:9px;color:var(--chalk);font-size:15px;font-family:inherit}
   #login-caixa input:focus{outline:none;border-color:var(--amber)}
   #btn-login{width:100%;padding:12px;font-size:15px;margin-bottom:12px}
   #login-aviso{font-size:12.5px;min-height:18px;margin-bottom:10px;line-height:1.4}
@@ -339,8 +356,8 @@
     cursor:pointer;text-decoration:underline;font-family:inherit;padding:4px}
   #login-caixa .link:hover{color:var(--amber)}
   #login-rodape{font-size:11px;color:var(--chalk-dim);margin-top:16px;line-height:1.5;
-    border-top:1px solid rgba(237,234,224,.08);padding-top:14px}
-  #user-chip{display:none;align-items:center;gap:5px;background:var(--card-2);border:1px solid rgba(237,234,224,.15);
+    border-top:1px solid rgba(var(--ln),.08);padding-top:14px}
+  #user-chip{display:none;align-items:center;gap:5px;background:var(--card-2);border:1px solid rgba(var(--ln),.15);
     color:var(--chalk-dim);border-radius:999px;padding:4px 11px;font-size:11.5px;cursor:pointer;font-family:inherit}
   #user-chip:hover{border-color:var(--red);color:var(--red)}
   /* ---- Mercados de estatística (v4.98) ---- */
@@ -354,7 +371,7 @@
   .rs-mk-times > div{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--chalk-dim);min-width:0}
   .rs-mk-times span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42%}
   .rs-mk-times b{font-family:'IBM Plex Mono',monospace;color:var(--chalk);font-size:12.5px}
-  .rs-mk-bar{flex:1;height:5px;background:rgba(237,234,224,.1);border-radius:3px;overflow:hidden;min-width:20px}
+  .rs-mk-bar{flex:1;height:5px;background:rgba(var(--ln),.1);border-radius:3px;overflow:hidden;min-width:20px}
   .rs-mk-bar i{display:block;height:100%;background:var(--amber);border-radius:3px}
   .rs-mk-pe{font-size:10.5px;color:var(--chalk-dim);margin-top:8px}
   .rs-mom-cab,.rs-mom-linha{display:flex;align-items:flex-end;gap:3px;margin-bottom:5px}
@@ -367,7 +384,7 @@
   .rs-xg{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;background:var(--card-2);border-radius:10px;padding:14px}
   .rs-xg-lado{text-align:center} .rs-xg-lado span{display:block;font-size:11.5px;color:var(--chalk-dim);margin-bottom:3px}
   .rs-xg-lado b{font-family:'Saira Condensed',sans-serif;font-size:27px;font-weight:800}
-  .rs-xg-meio{text-align:center;border-left:1px solid rgba(237,234,224,.12);border-right:1px solid rgba(237,234,224,.12);padding:0 14px}
+  .rs-xg-meio{text-align:center;border-left:1px solid rgba(var(--ln),.12);border-right:1px solid rgba(var(--ln),.12);padding:0 14px}
   .rs-xg-meio b{display:block;font-family:'Saira Condensed',sans-serif;font-size:31px;font-weight:800;color:var(--amber);line-height:1}
   .rs-xg-meio span{font-size:10.5px;color:var(--chalk-dim)} .rs-xg-meio em{display:block;font-size:11px;color:var(--green);font-style:normal;margin-top:4px}
   .rs-duelo{background:var(--card-2);border-radius:10px;padding:11px 13px;margin:10px 0 14px}
@@ -388,7 +405,7 @@
   .fv-secao-sub{font-size:12.5px;color:var(--chalk-dim);margin:4px 0 12px;line-height:1.5}
   .fv-secao-sub b{color:var(--chalk)}
   .fv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
-  .fv-card{background:var(--pitch);border:1px solid rgba(237,234,224,.1);border-radius:12px;
+  .fv-card{background:var(--pitch);border:1px solid rgba(var(--ln),.1);border-radius:12px;
     padding:12px 14px;cursor:pointer;transition:border-color .15s,transform .15s}
   .fv-card:hover{border-color:var(--amber);transform:translateY(-1px)}
   .fv-topo{display:flex;align-items:center;gap:8px;margin-bottom:9px}
@@ -409,7 +426,7 @@
   .fv-barra i{display:block;height:100%}
   .fv-barra-rot{display:flex;justify-content:space-between;font-size:10px;color:var(--chalk-dim);margin-top:4px}
   .fv-rodape{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;
-    border-top:1px solid rgba(237,234,224,.08);padding-top:8px}
+    border-top:1px solid rgba(var(--ln),.08);padding-top:8px}
   .fv-ou{display:flex;gap:6px;flex:1;flex-wrap:wrap}
   .fv-ou span{font-size:10.5px;color:var(--chalk-dim);background:var(--card-2);border-radius:5px;padding:2px 7px}
   .fv-ou span.on{color:var(--amber)} .fv-ou b{font-family:'IBM Plex Mono',monospace;color:var(--chalk)}
@@ -417,7 +434,7 @@
   .fv-pe{font-size:12px;color:var(--chalk-dim);margin-top:6px;line-height:1.6}
   .fv-pe b{color:var(--chalk)}
   /* ---- Múltiplas do dia (v5.02) ---- */
-  .mt-card{background:var(--pitch);border:1px solid rgba(237,234,224,.12);border-radius:13px;padding:14px 16px;margin-bottom:16px}
+  .mt-card{background:var(--pitch);border:1px solid rgba(var(--ln),.12);border-radius:13px;padding:14px 16px;margin-bottom:16px}
   .mt-cab{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:11px;
     font-family:'Saira Condensed',sans-serif;font-size:19px;font-weight:800;text-transform:uppercase}
   .mt-qtd{font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:400;color:var(--chalk-dim);text-transform:none}
@@ -433,7 +450,7 @@
   .mt-nums b{display:block;font-family:'IBM Plex Mono',monospace;font-size:14.5px}
   .mt-nums span{font-size:11px;font-family:'IBM Plex Mono',monospace}
   .mt-total{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:11px;padding-top:11px;
-    border-top:1px solid rgba(237,234,224,.1);text-align:center}
+    border-top:1px solid rgba(var(--ln),.1);text-align:center}
   .mt-total span{display:block;font-size:10px;color:var(--chalk-dim);text-transform:uppercase;letter-spacing:.06em}
   .mt-total b{font-family:'Saira Condensed',sans-serif;font-size:22px;font-weight:800}
   .mt-leitura{background:var(--card-2);border-left:3px solid var(--amber);border-radius:8px;
@@ -444,30 +461,16 @@
   @media(max-width:560px){.mt-total{grid-template-columns:repeat(2,1fr);row-gap:12px}}
 .tk-chip{display:inline-block;margin-left:8px;padding:1px 8px;border:1px solid var(--amber);border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--amber);white-space:nowrap;vertical-align:middle}
 .tk-chip small{color:var(--chalk-dim);font-size:10.5px}
-.tk-chip.tk-vazio{border-color:rgba(237,234,224,.25);color:var(--chalk-dim)}
-.sg-wrap{display:grid;grid-template-columns:minmax(300px,0.9fr) minmax(0,1.3fr);gap:14px;align-items:start}
-@media(max-width:900px){.sg-wrap{grid-template-columns:minmax(0,1fr)}}
-.sg-lista{display:flex;flex-direction:column;gap:4px}
-.sg-grp{font-size:12px;color:var(--chalk-dim);margin:10px 4px 2px}
-.sg-row{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;border:1px solid transparent;background:var(--pitch);cursor:pointer}
-.sg-row:hover{border-color:var(--line,rgba(255,255,255,.12))}
-.sg-row.sel{border-color:var(--green);background:rgba(46,204,113,.08)}
-.sg-nt{width:38px;height:38px;border-radius:50%;border:2px solid var(--green);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
-.sg-mid{flex:1;min-width:0}
-.sg-t{font-weight:600;font-size:14px;line-height:1.25}
-.sg-s{font-size:12px;color:var(--chalk-dim);margin-top:1px}
-.sg-dz{margin-top:4px;font-size:11.5px;color:#a9d3f5;background:#12304a;border:1px solid #2f6a9e;border-radius:6px;padding:2px 8px;display:inline-block;max-width:100%}
-.sg-ic{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:120px;align-items:center}
-.sg-det{position:sticky;top:8px}
-.dz-bloco{margin-top:12px;border-top:1px solid rgba(255,255,255,.1);padding-top:10px}
-.dz-tit{font-weight:700;color:var(--green);margin-bottom:6px}.dz-tit small{font-weight:400;color:var(--chalk-dim);margin-left:6px}
+.tk-chip.tk-vazio{border-color:rgba(var(--ln),.25);color:var(--chalk-dim)}
+.dz-bloco{margin-top:10px;border-top:1px solid rgba(var(--ln),.12);padding-top:8px}
+.dz-tit{font-weight:700;color:var(--amber);margin-bottom:4px;font-size:12.5px}.dz-tit small{display:block;font-weight:400;color:var(--chalk-dim)}
 .dz-time{font-size:12.5px;margin:8px 0 4px}
 .dz-vazio{font-size:12px;color:var(--chalk-dim)}
-.dz-chip{background:#12304a;border:1px solid #2f6a9e;color:#a9d3f5;border-radius:7px;padding:4px 10px;font-size:12px;margin:0 5px 5px 0;cursor:pointer;text-align:left}
-.dz-chip:hover{background:#1d4d78}
-.dz-box{background:var(--pitch);border-radius:10px;padding:10px;margin-top:6px;font-size:12.5px}
+.dz-chip{background:var(--dzb);border:1px solid var(--dzbd);color:var(--dzt);border-radius:7px;padding:4px 9px;font-size:11.5px;margin:0 5px 5px 0;cursor:pointer;text-align:left;line-height:1.3}
+.dz-chip:hover{background:var(--dzh)}
+.dz-box{font-size:13px}
 .dz-reg{font-size:11.5px;color:var(--chalk-dim);margin:6px 0}
-.dz-tab{width:100%;font-size:12px}.dz-tab tr.ok td{background:rgba(46,204,113,.12)}
+.dz-tab{width:100%;font-size:12.5px}.dz-tab td,.dz-tab th{padding:6px 8px;text-align:left;border-bottom:1px solid rgba(var(--ln),.1)}.dz-tab tr.ok td{background:rgba(76,196,112,.14)}
 </style>
 </head>
 <body>
@@ -494,6 +497,7 @@
 </div>
 
 <div class="wrap" style="display:none">
+  <button class="tema-btn" id="btn-tema" title="Trocar tema (claro e vinho / escuro e verde)" aria-label="Trocar tema">🎨</button>
   <header>
     <div style="display:flex;align-items:center;gap:14px">
       <button class="hamburguer" id="btn-menu" onclick="toggleMenu()" title="Menu" aria-label="Abrir menu">
@@ -689,7 +693,7 @@
       <button class="mini" id="btn-gerenciar-ligas" style="border-color:var(--amber);color:var(--amber)">⚙️ Escolher meus campeonatos</button>
     </div>
     <div id="grade-intervalo-painel" style="display:none;background:var(--pitch);border:1px solid var(--amber);border-radius:10px;padding:14px 16px;margin-bottom:12px"></div>
-    <div id="grade-gerenciador" style="display:none;background:var(--pitch);border:1px solid rgba(237,234,224,.15);border-radius:10px;padding:14px;margin-bottom:12px"></div>
+    <div id="grade-gerenciador" style="display:none;background:var(--pitch);border:1px solid rgba(var(--ln),.15);border-radius:10px;padding:14px;margin-bottom:12px"></div>
     <div id="ticklay-status" style="font-size:12.5px;color:var(--chalk-dim);margin-bottom:8px"></div>
     <div id="grade-aviso"></div>
     <div id="grade-grupos"></div>
@@ -1525,6 +1529,7 @@
 
     <div class="tabela-scroll"><table class="comp" style="font-size:13px">
       <tr><th style="text-align:center;white-space:nowrap">Versão</th><th style="text-align:left">O que mudou</th></tr>
+      <tr><td class="valor" style="text-align:center"><b>v5.27</b></td><td><b>Tema claro e vinho</b> (padrão, com botão 🎨 para voltar ao escuro e verde) e volta dos cards em grade nas Sugestões, agora com os Destaques dos últimos 10 jogos dentro do card. O clique no destaque abre os jogos usados numa janela.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.26</b></td><td><b>Sugestões em lista + detalhe</b> (Sugestões do dia e Por campeonato), ordem por nota, favorito ou horário, e <b>Destaques dos últimos 10 jogos</b> clicáveis, que abrem os jogos usados no cálculo. Corrige o salvamento automático, que não pegava o botão Salvar do card.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.25</b></td><td><b>Salvamento automático das sugestões geradas</b> no Histórico de sugestões (opção ligada por padrão, com caixa para desligar). Depois é só abrir o Histórico e clicar em Atualizar resultados para ver green/red.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.24</b></td><td><b>Botão ✅ Conferir resultados nas abas de sugestões</b> (Trader e Punter): marca GREEN/RED em cada sugestão dos jogos encerrados, com resumo de acertos. Também filtro por horário nas abas Punter.</td></tr>
@@ -1862,7 +1867,7 @@
       Funciona melhor com jogos já encerrados e ligas grandes (onde a cobertura é completa).
       Cada jogo custa 3 requisições — o campeonato limita o volume.
     </p>
-    <div style="background:var(--pitch);border:1px solid rgba(237,234,224,.15);border-radius:10px;padding:12px;margin-bottom:14px">
+    <div style="background:var(--pitch);border:1px solid rgba(var(--ln),.15);border-radius:10px;padding:12px;margin-bottom:14px">
       <label style="margin-bottom:8px">⭐ Minhas ligas favoritas (o ranking usa só estas quando marcado)</label>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
         <button class="mini" id="es-marcar-preset" style="border-color:var(--amber);color:var(--amber)">⭐ Marcar ligas principais</button>
@@ -2173,7 +2178,7 @@ function filtraPrincipais(jogos, checkboxId){
 // ==========================================================
 // CONFIGURAÇÃO — preencha com os dados do SEU projeto Supabase
 // ==========================================================
-const APP_VERSAO = "v5.26";
+const APP_VERSAO = "v5.27";
 const SUPABASE_URL = "https://numdfazhxvykfemnvtxf.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_bGpo0XBNosRx9H4vwvPvvA_uPQL6Nph";
 const EDGE_URL = SUPABASE_URL + "/functions/v1/scanner";
@@ -3633,7 +3638,7 @@ function renderJogoResumo(){
   const matchLetra = M.id==='layzebra' ? (gapAprov>=25?'A':gapAprov>=10?'B':'C')
     : (Math.abs((+em.mediaTotal||2.5) - (+ev.mediaTotal||2.5)) <= 0.6 ? 'B' : 'C');
   const gauge = (tam, val, cor, texto) => { const r=(tam/2)-4, circ=2*Math.PI*r; return `<div class="rs-gauge" style="width:${tam}px;height:${tam}px">
-    <svg width="${tam}" height="${tam}"><circle cx="${tam/2}" cy="${tam/2}" r="${r}" fill="none" stroke="rgba(237,234,224,.12)" stroke-width="5"/>
+    <svg width="${tam}" height="${tam}"><circle cx="${tam/2}" cy="${tam/2}" r="${r}" fill="none" stroke="rgba(var(--ln),.12)" stroke-width="5"/>
     <circle cx="${tam/2}" cy="${tam/2}" r="${r}" fill="none" stroke="${cor}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(circ*val/100).toFixed(1)} ${circ.toFixed(1)}"/></svg>
     <div class="rs-gnum">${texto}</div></div>`; };
 
@@ -4102,7 +4107,7 @@ function renderJogoDesempenho(){
   const d = jogoDados, j = d.j, nm = j.mandante, nv = j.visitante;
   const em = calcRecorte(d.rmJogos, nm, j.mandante_id), ev = calcRecorte(d.rvJogos, nv, j.visitante_id);
   const t = jogoUI.tempo || '1';
-  const toggle = `<span class="jg-toggle" style="border-color:rgba(237,234,224,.35)">
+  const toggle = `<span class="jg-toggle" style="border-color:rgba(var(--ln),.35)">
     <button class="${t==='1'?'on':''}" onclick="jogoUI.tempo='1';renderJogoConteudo()" style="${t==='1'?'background:var(--green);color:var(--pitch)':''}">Primeiro</button>
     <button class="${t==='2'?'on':''}" onclick="jogoUI.tempo='2';renderJogoConteudo()" style="${t==='2'?'background:var(--green);color:var(--pitch)':''}">Segundo</button></span>`;
   const linha = (rot, vm, vv, fmt) => `<tr><td style="text-align:left;font-family:inherit">${rot}</td><td>${fmt?fmt(vm):vm}</td><td>${fmt?fmt(vv):vv}</td></tr>`;
@@ -4161,7 +4166,7 @@ function renderJogoGols(){
   const cab = `<tr><th style="text-align:left"></th><th>${jgEscudo(j.mandante_id,20)} ${nm}</th><th>${jgEscudo(j.visitante_id,20)} ${nv}</th><th>Média</th></tr>`;
   const linha = (rot, a, b, med) => `<tr><td style="text-align:left;font-family:inherit">${rot}</td><td>${a}</td><td>${b}</td><td>${med??''}</td></tr>`;
   const ou = jogoUI.ou || 'over';
-  const toggleOU = `<span class="jg-toggle" style="border-color:rgba(237,234,224,.35)">
+  const toggleOU = `<span class="jg-toggle" style="border-color:rgba(var(--ln),.35)">
     <button class="${ou==='over'?'on':''}" onclick="jogoUI.ou='over';renderJogoConteudo()" style="${ou==='over'?'background:var(--green);color:var(--pitch)':''}">Over Gols</button>
     <button class="${ou==='under'?'on':''}" onclick="jogoUI.ou='under';renderJogoConteudo()" style="${ou==='under'?'background:var(--green);color:var(--pitch)':''}">Under Gols</button></span>`;
   const val = (e,l) => ou==='over' ? e.pctOver[l] : 100-e.pctOver[l];
@@ -4189,7 +4194,7 @@ function renderJogoGols(){
     </table></div>` : ''}`;
   // momentos dos gols (temporada, da API)
   const ladoSel = jogoUI.ladoGols || 'm';
-  const toggleLado = `<span class="jg-toggle" style="border-color:rgba(237,234,224,.35)">
+  const toggleLado = `<span class="jg-toggle" style="border-color:rgba(var(--ln),.35)">
     <button class="${ladoSel==='m'?'on':''}" onclick="jogoUI.ladoGols='m';renderJogoConteudo()" style="${ladoSel==='m'?'background:var(--green);color:var(--pitch)':''}">${nm}</button>
     <button class="${ladoSel==='v'?'on':''}" onclick="jogoUI.ladoGols='v';renderJogoConteudo()" style="${ladoSel==='v'?'background:var(--green);color:var(--pitch)':''}">${nv}</button></span>`;
   let momentos = '';
@@ -4207,8 +4212,8 @@ function renderJogoGols(){
       const linhas = faixas.map(f => {
         const p = parseInt(gp?.[f]?.total)||0, c = parseInt(gc?.[f]?.total)||0;
         const pp = Math.round(p/tp*100), pc2 = Math.round(c/tc*100);
-        const bar = (v, cor) => `<div style="flex:1;background:rgba(237,234,224,.08);border-radius:3px;height:9px;overflow:hidden"><div style="width:${v}%;height:100%;background:${cor};border-radius:3px"></div></div>`;
-        return `<div style="display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid rgba(237,234,224,.06)">
+        const bar = (v, cor) => `<div style="flex:1;background:rgba(var(--ln),.08);border-radius:3px;height:9px;overflow:hidden"><div style="width:${v}%;height:100%;background:${cor};border-radius:3px"></div></div>`;
+        return `<div style="display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid rgba(var(--ln),.06)">
           <span style="min-width:52px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--chalk-dim)">${f}</span>
           <div style="flex:1;display:flex;flex-direction:column;gap:3px">${bar(pp,'var(--green)')}${bar(pc2,'var(--red)')}</div>
           <span style="min-width:64px;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:12px"><b style="color:var(--green)">${pp}% (${p})</b></span>
@@ -4280,7 +4285,7 @@ function renderJogoCartoes(){
     const com = (jogos||[]).filter(g=>typeof g.fez==='number');
     if (!com.length) return '';
     return `<div style="flex:1;min-width:230px"><b style="font-size:13.5px">${nome}</b>
-      ${com.map(g=>`<div style="display:flex;gap:8px;padding:3px 6px;font-size:12px;border-bottom:1px solid rgba(237,234,224,.05)">
+      ${com.map(g=>`<div style="display:flex;gap:8px;padding:3px 6px;font-size:12px;border-bottom:1px solid rgba(var(--ln),.05)">
         <span style="flex:1">${g.casa?'🏠':'✈️'} ${g.adversario||''}</span>
         <span style="font-family:'IBM Plex Mono',monospace;color:var(--amber);font-weight:700">${g.fez} 🟨${typeof g.sofreu==='number'?` <span style="color:var(--chalk-dim);font-weight:400">(jogo ${g.fez+g.sofreu})</span>`:''}</span>
       </div>`).join('')}</div>`;
@@ -4394,7 +4399,7 @@ function renderJogoLiga(){
       <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--chalk-dim);margin:12px 0 4px">${jgData(dt)}</div>
       ${grupos[dt].map(({g,i}) => {
         const ehAtual = `${g.data_jogo}|${g.mandante}|${g.visitante}` === atualK;
-        return `<div onclick="${ehAtual?'':'abrirJogoDaLiga('+i+')'}" style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:${ehAtual?'var(--card-2)':'var(--pitch)'};border:1px solid ${ehAtual?'var(--amber)':'rgba(237,234,224,.08)'};border-radius:8px;margin-bottom:6px;${ehAtual?'':'cursor:pointer'}">
+        return `<div onclick="${ehAtual?'':'abrirJogoDaLiga('+i+')'}" style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:${ehAtual?'var(--card-2)':'var(--pitch)'};border:1px solid ${ehAtual?'var(--amber)':'rgba(var(--ln),.08)'};border-radius:8px;margin-bottom:6px;${ehAtual?'':'cursor:pointer'}">
           <span style="min-width:44px;font-family:'IBM Plex Mono',monospace;font-size:12px;color:${vivo(g.status)?'var(--red)':'var(--chalk-dim)'}">${vivo(g.status)?'🔴':(g.hora||'')}</span>
           <span style="flex:1;text-align:right;font-size:13px">${g.mandante} ${jgEscudo(g.mandante_id,18)}</span>
           <span style="min-width:44px;text-align:center;font-family:'IBM Plex Mono',monospace;font-weight:700;color:var(--amber)">${g.placar&&g.placar!=='-'?g.placar:'x'}</span>
@@ -6477,7 +6482,7 @@ function renderMultiplasSalvas(){
       const cor = r==='GREEN'?'var(--green)':r==='RED'?'var(--red)':'var(--chalk-dim)';
       const ic = r==='GREEN'?'✅':r==='RED'?'❌':'⏳';
       const placar = p.placar ? ` <b>(${p.placar})</b>` : '';
-      return `<div style="display:flex;gap:8px;padding:3px 8px;font-size:12.5px;border-bottom:1px solid rgba(237,234,224,.05)">
+      return `<div style="display:flex;gap:8px;padding:3px 8px;font-size:12.5px;border-bottom:1px solid rgba(var(--ln),.05)">
         <span>${ic}</span>
         <span style="flex:1">${p.mandante} x ${p.visitante} · <span style="color:var(--amber)">${p.mercado}</span>${placar}</span>
         <span style="color:var(--chalk-dim);font-size:11px">${p.hora||''}</span>
@@ -6653,7 +6658,7 @@ function dzMelhor(s){
 }
 function dzBloco(s){
   const idx = dzIdx(s.j);
-  let h = `<div class="dz-bloco" onclick="event.stopPropagation()"><div class="dz-tit">Destaques (últimos ${DZ_JOGOS} jogos) <small>clique para ver os jogos usados</small></div>`;
+  let h = `<div class="dz-bloco" onclick="event.stopPropagation()"><div class="dz-tit">Destaques (últimos ${DZ_JOGOS} jogos) <small>clique para ver os jogos</small></div>`;
   dzLados(s.j).forEach(([l, nome, id]) => {
     const jg = dzJogosTime(nome, id);
     h += `<div class="dz-time"><b>${dzEsc(nome)}</b> ${l==='m'?'🏠':'✈️'}</div>`;
@@ -6662,12 +6667,10 @@ function dzBloco(s){
     if (!ds.length){ h += `<div class="dz-vazio">Sem destaque forte (${Math.round(DZ_MIN*100)}% ou mais) nos últimos ${jg.length} jogos.</div>`; return; }
     h += ds.map(d => `<button class="dz-chip" onclick="event.stopPropagation();dzAbrir(${idx},'${l}','${d.k}')">${dzEsc(d.c.t(d.hits, d.n))} <i>▾</i></button>`).join('');
   });
-  return h + `<div class="dz-panel" id="dz-p-${idx}"></div></div>`;
+  return h + `</div>`;
 }
 function dzAbrir(idx, l, k){
-  const j = gradeJogos[idx], painel = $('dz-p-'+idx); if (!j || !painel) return;
-  const chave = l+k;
-  if (painel.dataset.open === chave){ painel.innerHTML = ''; painel.dataset.open = ''; return; }
+  const j = gradeJogos[idx]; if (!j) return;
   const [ , nome, id ] = dzLados(j).find(x => x[0] === l);
   const jg = dzJogosTime(nome, id) || [], c = DZ_CRIT.find(x => x.k === k);
   const fmt = d => (typeof jgData === 'function') ? jgData(d) : String(d||'').slice(0,10);
@@ -6677,65 +6680,37 @@ function dzAbrir(idx, l, k){
     return `<tr class="${ok?'ok':''}"><td>${fmt(g.data)}</td><td>${g.casa?'Casa':'Fora'}</td><td>${dzEsc(g.adv)}</td><td>${g.htp!=null&&g.htc!=null?g.htp+'-'+g.htc:'—'}</td><td>${g.pro}-${g.con}</td><td style="text-align:center">${!tem?'<span style="color:var(--chalk-dim)">1T indisp.</span>':ok?'<b style="color:var(--green)">sim</b>':'<span style="color:var(--red)">não</span>'}</td></tr>`;
   }).join('');
   const val = c.ht ? jg.filter(g => g.htp!=null && g.htc!=null) : jg, hits = val.filter(c.f).length;
-  painel.dataset.open = chave;
-  painel.innerHTML = `<div class="dz-box"><div style="display:flex;justify-content:space-between;gap:8px"><b>${dzEsc(nome)} ${dzEsc(c.t(hits, val.length))}</b><button class="mini" onclick="event.stopPropagation();dzAbrir(${idx},'${l}','${k}')">Fechar</button></div>
+  $('ja-modal-conteudo').innerHTML = `<div class="dz-box"><h3 style="margin:0 0 4px">${dzEsc(nome)} ${dzEsc(c.t(hits, val.length))}</h3>
     <div class="dz-reg">Critério: ${c.r} Cumpriu em ${hits} dos ${val.length} jogos${val.length<jg.length?` (${jg.length-val.length} sem placar do 1º tempo ficaram de fora)`:''}.</div>
     <div class="tabela-scroll"><table class="dz-tab"><tr><th>Data</th><th>Mando</th><th>Adversário</th><th>1T</th><th>Final</th><th>Critério</th></tr>${linhas}</table></div>
     <div class="dz-reg">Fonte: histórico de jogos encerrados salvo no app (API-Football).</div></div>`;
+  $('ja-modal-overlay').style.display = 'block';
 }
 window.dzAbrir = dzAbrir;
 
 function sgFavOdd(s){ const o = oddsMap[s.j.fixture_id]; return (o && o.odd_home!=null && o.odd_away!=null) ? Math.min(o.odd_home, o.odd_away) : 99; }
-function sgArgs(s, peg){
-  const q = t => String(t||'').replace(/'/g, String.fromCharCode(92,39));
-  return `'${q(s.j.mandante)}','${q(s.j.visitante)}','${q((s.j.pais?s.j.pais+' — ':'')+(s.j.liga||''))}','${s.mercado}',${s.nota.toFixed(1)},'${q(s.motivo).replace(/&quot;/g,'')}', this, '${s.j.hora||''}', '${s.j.data_jogo||$('su-data').value||''}', ${s.j.fixture_id||'null'}${peg?', true':''}`;
+function sgComDestaques(fn){
+  return s => {
+    const h = fn(s), marca = '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">', pos = h.lastIndexOf(marca), bl = dzBloco(s);
+    return pos >= 0 ? h.slice(0,pos) + bl + h.slice(pos) : h.replace(/<\/div>\s*$/, bl + '</div>');
+  };
 }
-function sgLinha(s, K, i, sel){
-  const fav = sgFavOdd(s), cor = s.nota>=9?'var(--green)':s.nota>=7.5?'var(--amber)':'var(--chalk-dim)';
-  const dz = dzMelhor(s);
-  return `<div class="sg-row${sel?' sel':''}" data-i="${i}" onclick="sgSel(${K},${i})">
-    <div class="sg-nt" style="border-color:${cor};color:${cor}">${s.nota>=10?'10':s.nota.toFixed(1)}</div>
-    <div class="sg-mid">
-      <div class="sg-t">${dzEsc(s.j.mandante)} x ${dzEsc(s.j.visitante)}${seloAoVivo(s.j.fixture_id)}</div>
-      <div class="sg-s">${s.j.hora||''} · ${fav<99?'fav '+fav.toFixed(2)+' · ':''}${dzEsc(s.mercado)}</div>
-      ${dz?`<div class="sg-dz">${dz}</div>`:''}
-    </div>
-    <div class="sg-ic"><button class="mini" title="Salvar no histórico" onclick="event.stopPropagation();salvarSugestao(${sgArgs(s,false)})">💾</button><button class="mini" style="border-color:var(--green);color:var(--green)" title="Peguei" onclick="event.stopPropagation();salvarSugestao(${sgArgs(s,true)})">✅</button></div>
-  </div>`;
-}
-function sgDetalhe(s, fn){
-  let h = fn(s);
-  const marca = '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">';
-  const pos = h.lastIndexOf(marca);
-  const bloco = dzBloco(s);
-  return pos >= 0 ? h.slice(0,pos) + bloco + h.slice(pos) : h + bloco;
-}
-window._sgReg = window._sgReg || { n:0 };
-function sgSel(K, i){
-  const r = window._sgReg[K]; if (!r) return;
-  const wrap = document.getElementById('sg-w-'+K); if (!wrap) return;
-  wrap.querySelectorAll('.sg-row').forEach(e => e.classList.toggle('sel', +e.dataset.i === i));
-  wrap.querySelector('.sg-det').innerHTML = sgDetalhe(r.lista[i], r.fn);
-  if (window.innerWidth < 900) wrap.querySelector('.sg-det').scrollIntoView({ behavior:'smooth', block:'start' });
-}
-window.sgSel = sgSel;
-
-// monta a lista de sugestões: lista à esquerda, detalhe com destaques à direita
+// monta a lista de sugestões: top N por nota, por favorito OU todas por horário, com janela de horário livre
 function montarListaSug(base, modo, de, ate, limite, fn){
   let lista = base.filter(s => (!de || (s.j.hora||'') >= de) && (!ate || (s.j.hora||'') <= ate));
   if (!lista.length) return '<div class="aviso">Nenhuma sugestão neste horário. Amplie a janela ou limpe o horário.</div>';
-  if (modo === 'hora') lista = lista.slice().sort((a,c) => String(a.j.hora).localeCompare(String(c.j.hora)) || c.nota - a.nota || sgFavOdd(a) - sgFavOdd(c));
-  else if (modo === 'fav') lista = lista.slice().sort((a,c) => sgFavOdd(a) - sgFavOdd(c) || c.nota - a.nota);
+  const f2 = sgComDestaques(fn);
+  if (modo === 'hora'){
+    const grupos = {};
+    lista.forEach(s => { const h = (s.j.hora||'').slice(0,2) || '??'; (grupos[h] = grupos[h] || []).push(s); });
+    return Object.keys(grupos).sort().map(h => {
+      const arr = grupos[h].sort((a,c) => String(a.j.hora).localeCompare(String(c.j.hora)) || c.nota - a.nota || sgFavOdd(a) - sgFavOdd(c));
+      return `<h3 style="margin:18px 0 6px">🕐 ${h}h <span style="font-size:13px;font-weight:400;color:var(--chalk-dim)">— ${arr.length} sugestão(ões)</span></h3><div class="semaforo">${arr.map(f2).join('')}</div>`;
+    }).join('');
+  }
+  if (modo === 'fav') lista = lista.slice().sort((a,c) => sgFavOdd(a) - sgFavOdd(c) || c.nota - a.nota);
   else lista = lista.slice().sort((a,c) => c.nota - a.nota || sgFavOdd(a) - sgFavOdd(c)).slice(0, limite);
-  const K = ++window._sgReg.n;
-  window._sgReg[K] = { lista, fn };
-  if (K > 40) delete window._sgReg[K-40];
-  let linhas = '', ult = '';
-  lista.forEach((s, i) => {
-    if (modo === 'hora'){ const hh = (s.j.hora||'').slice(0,2) || '??'; if (hh !== ult){ linhas += `<div class="sg-grp">🕐 ${hh}h</div>`; ult = hh; } }
-    linhas += sgLinha(s, K, i, i === 0);
-  });
-  return `<div class="sg-wrap" id="sg-w-${K}"><div class="sg-lista">${linhas}</div><div class="sg-det">${sgDetalhe(lista[0], fn)}</div></div>`;
+  return '<div class="semaforo">' + lista.map(f2).join('') + '</div>';
 }
 window.montarListaSug = montarListaSug;
 function renderSugestoesLista(){
@@ -6887,7 +6862,7 @@ async function toggleJogosAnteriores(boxId, mandante, mid, visitante, vid, merca
     const linhaForma = (label, f) => {
       if (!f.n) return '';
       const cor = f.aprov>=60?'var(--green)':f.aprov>=40?'var(--amber)':'var(--red)';
-      return `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(237,234,224,.06)">
+      return `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(var(--ln),.06)">
         <span style="min-width:64px;font-size:12px;color:var(--chalk-dim)">${label}</span>
         <div style="display:flex;gap:2px;flex:1;flex-wrap:wrap">${dots(f.seq)}</div>
         <span style="font-size:11px;color:var(--chalk-dim);font-family:'IBM Plex Mono',monospace;white-space:nowrap">${f.v}V ${f.e}E ${f.d}D</span>
@@ -6923,7 +6898,7 @@ async function toggleJogosAnteriores(boxId, mandante, mid, visitante, vid, merca
         else if (total >= 4) tag = '<span style="font-size:9px;color:var(--red)">▲</span>';
       }
       const dataFmt = g.data ? g.data.slice(8,10)+'/'+g.data.slice(5,7) : '';
-      return `<div style="display:flex;align-items:center;gap:8px;padding:4px 8px;border-bottom:1px solid rgba(237,234,224,.05)">
+      return `<div style="display:flex;align-items:center;gap:8px;padding:4px 8px;border-bottom:1px solid rgba(var(--ln),.05)">
         <span style="font-size:10px;color:var(--chalk-dim);min-width:38px;font-family:'IBM Plex Mono',monospace">${dataFmt}</span>
         <span style="min-width:18px">${souMandante?'🏠':'✈️'}</span>
         <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:700;color:${cor};min-width:34px">${meusGols ?? '-'}x${golsAdv ?? '-'}</span>
@@ -6991,7 +6966,7 @@ async function toggleJogosAnteriores(boxId, mandante, mid, visitante, vid, merca
       const temHt = g.ht_mandante!=null && g.ht_visitante!=null;
       if (temHt){ htGols += g.ht_mandante+g.ht_visitante; nHt++; }
       const htTxt = temHt ? `<span style="font-size:10px;color:var(--chalk-dim)">HT ${g.ht_mandante}x${g.ht_visitante}</span>` : '';
-      return `<div style="display:flex;align-items:center;gap:10px;padding:5px 10px;border-bottom:1px solid rgba(237,234,224,.06)">
+      return `<div style="display:flex;align-items:center;gap:10px;padding:5px 10px;border-bottom:1px solid rgba(var(--ln),.06)">
         <span style="font-size:11px;color:var(--chalk-dim);min-width:70px">${g.data||''}</span>
         <span style="flex:1;font-size:12.5px">${g.mandante} <b style="color:var(--amber);font-family:'IBM Plex Mono',monospace">${g.gols_mandante??'-'}x${g.gols_visitante??'-'}</b> ${g.visitante}</span>
         ${htTxt}
@@ -8558,7 +8533,7 @@ window.abrirAnaliseCompleta = abrirAnaliseCompleta;
 let acDados = null;
 function barra(pct, cor){ // mini barra de porcentagem
   const v = Math.max(0, Math.min(100, pct||0));
-  return `<div style="background:rgba(237,234,224,.1);border-radius:4px;height:20px;position:relative;min-width:120px">
+  return `<div style="background:rgba(var(--ln),.1);border-radius:4px;height:20px;position:relative;min-width:120px">
     <div style="background:${cor||'var(--amber)'};width:${v}%;height:100%;border-radius:4px"></div>
     <span style="position:absolute;top:0;left:6px;line-height:20px;font-size:12px;font-family:'IBM Plex Mono',monospace">${v}%</span></div>`;
 }
@@ -8626,7 +8601,7 @@ function trocaAcSub(id){
       const cor = p => p==null ? 'var(--chalk-dim)' : p>=70 ? 'var(--green)' : p>=45 ? 'var(--amber)' : 'var(--red)';
       const cell = p => p==null ? '<span style="color:var(--chalk-dim)">sem dados</span>' :
         `<div style="display:flex;align-items:center;gap:8px">
-           <div style="flex:1;background:rgba(237,234,224,.1);border-radius:4px;height:22px;position:relative;min-width:90px">
+           <div style="flex:1;background:rgba(var(--ln),.1);border-radius:4px;height:22px;position:relative;min-width:90px">
              <div style="background:${cor(p)};width:${p}%;height:100%;border-radius:4px"></div>
              <span style="position:absolute;top:0;left:8px;line-height:22px;font-size:12px;font-family:'IBM Plex Mono',monospace;font-weight:600">${p}%</span>
            </div></div>`;
@@ -8699,7 +8674,7 @@ function trocaAcSub(id){
         const v = obj[f]?.total ?? 0;
         return `<div style="display:flex;align-items:center;gap:8px">
           <span style="font-size:11px;font-family:'IBM Plex Mono',monospace;width:44px;color:var(--chalk-dim)">${f}'</span>
-          <div style="flex:1;background:rgba(237,234,224,.08);border-radius:3px;height:18px;position:relative">
+          <div style="flex:1;background:rgba(var(--ln),.08);border-radius:3px;height:18px;position:relative">
             <div style="background:${cor};width:${v/mx*100}%;height:100%;border-radius:3px"></div>
             <span style="position:absolute;top:0;left:6px;line-height:18px;font-size:11px;font-family:'IBM Plex Mono',monospace">${v}</span>
           </div></div>`;
@@ -8813,7 +8788,7 @@ async function carregarCartoes5(){
       let soma=0, nn=0;
       const linhas = jogos.map(g => {
         if (typeof g.fez==='number'){ soma+=g.fez; nn++; }
-        return `<div style="display:flex;gap:8px;padding:3px 6px;font-size:12px;border-bottom:1px solid rgba(237,234,224,.05)">
+        return `<div style="display:flex;gap:8px;padding:3px 6px;font-size:12px;border-bottom:1px solid rgba(var(--ln),.05)">
           <span style="flex:1">${g.casa?'🏠':'✈️'} ${g.adversario}</span>
           <span style="font-family:'IBM Plex Mono',monospace;color:var(--amber);font-weight:700">${g.fez??'–'} 🟨</span>
         </div>`;
@@ -9018,7 +8993,7 @@ async function gerarRelatorio(){
 
     const corTaxa = taxa >= 60 ? 'var(--green)' : taxa >= 45 ? 'var(--amber)' : 'var(--red)';
     const barra = (gg, rr) => { const t = gg+rr; const p = t?Math.round(gg/t*100):0; const c = p>=60?'var(--green)':p>=45?'var(--amber)':'var(--red)';
-      return `<div style="background:rgba(237,234,224,.1);border-radius:4px;height:20px;position:relative;min-width:140px">
+      return `<div style="background:rgba(var(--ln),.1);border-radius:4px;height:20px;position:relative;min-width:140px">
         <div style="background:${c};width:${p}%;height:100%;border-radius:4px"></div>
         <span style="position:absolute;top:0;left:8px;line-height:20px;font-size:12px;font-family:'IBM Plex Mono',monospace">${p}% (${gg}G/${rr}R)</span></div>`; };
 
@@ -9246,7 +9221,7 @@ function renderLembretes(){
         : dias <= 3 ? `<span class="jg-sinal amarelo">em ${dias} dias</span>`
         : dias <= 7 ? `<span class="jg-sinal amarelo" style="opacity:.8">em ${dias} dias</span>`
         : `<span class="jg-sinal verde">em ${dias} dias</span>`;
-      return `<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--pitch);border:1px solid ${dias<=1?'var(--red)':dias<=3?'var(--amber)':'rgba(237,234,224,.1)'};border-radius:10px;padding:12px 16px;margin-bottom:8px">
+      return `<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--pitch);border:1px solid ${dias<=1?'var(--red)':dias<=3?'var(--amber)':'rgba(var(--ln),.1)'};border-radius:10px;padding:12px 16px;margin-bottom:8px">
         <div style="flex:1;min-width:180px">
           <b style="font-size:15px">${l.nome}</b>
           ${l.obs?`<div style="font-size:12px;color:var(--chalk-dim)">${l.obs}</div>`:''}
@@ -9623,7 +9598,7 @@ async function gerarAnaliseNotas(){
     if (!apostas.length){ alvo.innerHTML = '<div class="aviso">Nenhuma sugestão resolvida ainda neste filtro. As faixas aparecem conforme os jogos terminam e recebem green/red (use "Atualizar resultados" no Histórico de sugestões).</div>'; return; }
 
     const barra = (g,r) => { const t=g+r; const p=t?Math.round(g/t*100):0; const c=p>=60?'var(--green)':p>=45?'var(--amber)':'var(--red)';
-      return `<div style="background:rgba(237,234,224,.1);border-radius:4px;height:22px;position:relative;min-width:180px">
+      return `<div style="background:rgba(var(--ln),.1);border-radius:4px;height:22px;position:relative;min-width:180px">
         <div style="background:${c};width:${p}%;height:100%;border-radius:4px"></div>
         <span style="position:absolute;top:0;left:8px;line-height:22px;font-size:12px;font-family:'IBM Plex Mono',monospace">${p}% · ${g}G/${r}R</span></div>`; };
 
@@ -9670,7 +9645,7 @@ async function gerarAnaliseNotas(){
         const jogosDetalhe = f.jogos.sort((a,b)=>(b.data_jogo||'').localeCompare(a.data_jogo||'')).map(j => {
           const cor = j.resultado_auto==='GREEN' ? 'var(--green)' : 'var(--red)';
           const tag = j.resultado_auto==='GREEN' ? 'GREEN' : 'RED';
-          return `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-bottom:1px solid rgba(237,234,224,.08);font-size:12.5px">
+          return `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-bottom:1px solid rgba(var(--ln),.08);font-size:12.5px">
             <span><b>${j.mandante} x ${j.visitante}</b> <span style="color:var(--chalk-dim)">· ${j.mercado_sugerido||''} · ${j.data_jogo||''}${j.placar_final?' · '+j.placar_final:''}</span></span>
             <span style="background:${cor};color:var(--pitch);padding:1px 8px;border-radius:4px;font-weight:700;font-size:11px;white-space:nowrap">${tag}</span>
           </div>`;
@@ -9754,7 +9729,7 @@ function renderCampeonatos(){
   if (!lista.length){ alvo.innerHTML = '<div class="aviso">Nenhum campeonato com esse mínimo de jogos. Reduza o "mínimo de jogos" ou carregue mais grades.</div>'; return; }
 
   const cor = (v, inv) => { const x = inv ? 100-v : v; return x>=60?'var(--green)':x>=40?'var(--amber)':'var(--chalk-dim)'; };
-  const barra = (v, corV) => `<div style="background:rgba(237,234,224,.1);border-radius:3px;height:16px;position:relative;min-width:70px">
+  const barra = (v, corV) => `<div style="background:rgba(var(--ln),.1);border-radius:3px;height:16px;position:relative;min-width:70px">
     <div style="background:${corV};width:${v}%;height:100%;border-radius:3px"></div>
     <span style="position:absolute;top:0;left:5px;line-height:16px;font-size:10.5px;font-family:'IBM Plex Mono',monospace">${v}%</span></div>`;
 
@@ -9895,7 +9870,7 @@ function renderEspeciais(){
           <td style="text-align:left;font-size:12px;color:var(--chalk-dim)">${t.liga||'—'}</td>
           <td class="valor" style="text-align:center">${t.jogos_amostra||'—'}</td>
           <td><div style="display:flex;align-items:center;gap:8px">
-            <div style="background:rgba(237,234,224,.1);border-radius:3px;height:18px;width:${larg}%;min-width:32px;position:relative">
+            <div style="background:rgba(var(--ln),.1);border-radius:3px;height:18px;width:${larg}%;min-width:32px;position:relative">
               <div style="background:${cor};width:100%;height:100%;border-radius:3px"></div>
             </div>
             <b style="font-family:'IBM Plex Mono',monospace">${v}${stat==='media_posse'?'%':''}</b>
@@ -12643,6 +12618,11 @@ async function asSalvar(id){
 }
 window.asSalvar = asSalvar; window.asDefinir = asDefinir;
 
+document.addEventListener('click', e => {
+  if (!e.target.closest || !e.target.closest('#btn-tema')) return;
+  const t = document.documentElement.dataset.tema === 'vinho' ? 'escuro' : 'vinho';
+  document.documentElement.dataset.tema = t; try{ localStorage.setItem('rpa_tema', t); }catch(_){ }
+});
 function hrIniciar(){
   HR_ABAS.forEach(([id,comHora,comConf]) => {
     const box = $(id); if (!box || $('hr-'+id)) return;
