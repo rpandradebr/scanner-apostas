@@ -482,6 +482,12 @@ rpaTemaResolver();
 .dz-box{font-size:13px}
 .dz-reg{font-size:11.5px;color:var(--chalk-dim);margin:6px 0}
 .dz-tab{width:100%;font-size:12.5px}.dz-tab td,.dz-tab th{padding:6px 8px;text-align:left;border-bottom:1px solid rgba(var(--ln),.1)}.dz-tab tr.ok td{background:rgba(76,196,112,.14)}
+.dz-cel{background:transparent;border:1px solid rgba(var(--ln),.18);border-radius:6px;padding:3px 9px;color:var(--chalk);cursor:pointer;font-size:12.5px}
+.dz-cel small{color:var(--chalk-dim)}
+.dz-cel.forte{background:rgba(76,196,112,.16);border-color:var(--green);color:var(--green);font-weight:600}
+.dz-cel:hover{border-color:var(--amber)}
+.dz-chip.fraco{background:transparent;border-color:rgba(var(--ln),.2);color:var(--chalk-dim)}
+.dz-ou td,.dz-ou th{text-align:center}
 </style>
 </head>
 <body>
@@ -1544,6 +1550,7 @@ rpaTemaResolver();
 
     <div class="tabela-scroll"><table class="comp" style="font-size:13px">
       <tr><th style="text-align:center;white-space:nowrap">Versão</th><th style="text-align:left">O que mudou</th></tr>
+      <tr><td class="valor" style="text-align:center"><b>v5.29</b></td><td><b>Aba Destaques na ficha do jogo</b>: Over e Under 0.5 a 4.5 com "bateu em X de N jogos", ambas marcam, vitórias e jogos sem sofrer gol, em jogos gerais, só casa e fora ou confrontos diretos (5, 10 ou 20 jogos), tudo clicável com os jogos usados. Nos cards, mais destaques e atalho para a aba.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.28</b></td><td><b>Seletor Dia, Noite e Auto</b> no canto da tela. Dia é o claro e vinho (com vinho mais vivo e faixa de destaque), Noite é o escuro e verde de antes, Auto troca às 6h e às 18h.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.27</b></td><td><b>Tema claro e vinho</b> (padrão, com botão 🎨 para voltar ao escuro e verde) e volta dos cards em grade nas Sugestões, agora com os Destaques dos últimos 10 jogos dentro do card. O clique no destaque abre os jogos usados numa janela.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.26</b></td><td><b>Sugestões em lista + detalhe</b> (Sugestões do dia e Por campeonato), ordem por nota, favorito ou horário, e <b>Destaques dos últimos 10 jogos</b> clicáveis, que abrem os jogos usados no cálculo. Corrige o salvamento automático, que não pegava o botão Salvar do card.</td></tr>
@@ -2194,7 +2201,7 @@ function filtraPrincipais(jogos, checkboxId){
 // ==========================================================
 // CONFIGURAÇÃO — preencha com os dados do SEU projeto Supabase
 // ==========================================================
-const APP_VERSAO = "v5.28";
+const APP_VERSAO = "v5.29";
 const SUPABASE_URL = "https://numdfazhxvykfemnvtxf.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_bGpo0XBNosRx9H4vwvPvvA_uPQL6Nph";
 const EDGE_URL = SUPABASE_URL + "/functions/v1/scanner";
@@ -2881,6 +2888,7 @@ async function fichaJogo(idx){
   if (!mesmoJogo){
     jogoUI.principal = 'matchodds'; jogoUI.sub = 'resumo'; jogoUI.filtro = 'geral'; jogoUI.raceM = 'geral'; jogoUI.raceV = 'geral'; jogoUI.tempo='1'; jogoUI.ou='over'; jogoUI.ladoGols='m'; jogoUI.ladoJog='m';
   }
+  if (window._subInicial){ jogoUI.sub = window._subInicial; window._subInicial = null; }
   try{
     const [rm, rv] = await Promise.all([
       historicoCompleto(j.mandante, j.mandante_id),
@@ -3259,7 +3267,7 @@ window.gerarResumoMercados = gerarResumoMercados;
 // Análise MatchOdds → Análise I.A. | Estatísticas | Race 10 | Confronto Direto
 // ==========================================================
 let jogoDados = null;
-const jogoUI = { principal:'matchodds', sub:'ia', filtro:'geral', raceM:'geral', raceV:'geral', minutos:'n', tempo:'1', ou:'over', ladoGols:'m', ladoJog:'m', estJog:'mediaDesarmes' };
+const jogoUI = { dzEscopo:'geral', dzN:10, principal:'matchodds', sub:'ia', filtro:'geral', raceM:'geral', raceV:'geral', minutos:'n', tempo:'1', ou:'over', ladoGols:'m', ladoJog:'m', estJog:'mediaDesarmes' };
 
 // estatísticas completas de um recorte de jogos, na perspectiva do time
 function calcRecorte(jogos, nome, id){
@@ -3368,7 +3376,7 @@ function renderTelaJogo(){
     </div>
     <div id="jogo-resumo-mercados"></div>
     ${jogoUI.principal==='matchodds' ? `<div class="jg-subabas">
-      ${btnS('resumo','Resumo')}${btnS('mercados','Mercados')}${btnS('ia','Análise I.A.')}${btnS('estat','Estatísticas')}${btnS('desempenho','Desempenho')}${btnS('gols','Gols')}${btnS('cartoes','Cartões')}${btnS('race','Race 10')}${btnS('h2h','Confronto Direto')}${btnS('jogadores','Jogadores')}${btnS('liga','Jogos da Liga')}${btnS('tabela','Tabela')}
+      ${btnS('resumo','Resumo')}${btnS('destaques','Destaques')}${btnS('mercados','Mercados')}${btnS('ia','Análise I.A.')}${btnS('estat','Estatísticas')}${btnS('desempenho','Desempenho')}${btnS('gols','Gols')}${btnS('cartoes','Cartões')}${btnS('race','Race 10')}${btnS('h2h','Confronto Direto')}${btnS('jogadores','Jogadores')}${btnS('liga','Jogos da Liga')}${btnS('tabela','Tabela')}
     </div>` : ''}
     <div id="jogo-pendencias">${d.pendentes?.length ? montarAvisoPendencias() : ''}</div>
     <div id="jogo-conteudo"></div>`;
@@ -3428,6 +3436,7 @@ function renderJogoConteudo(){
     alvo.innerHTML = avisoHist; return;
   }
   if (jogoUI.sub==='resumo') alvo.innerHTML = avisoHist + renderJogoResumo();
+  else if (jogoUI.sub==='destaques') alvo.innerHTML = avisoHist + renderJogoDestaques();
   else if (jogoUI.sub==='mercados') alvo.innerHTML = renderJogoMercados();
   else if (jogoUI.sub==='ia') alvo.innerHTML = avisoHist + renderJogoIA();
   else if (jogoUI.sub==='estat') alvo.innerHTML = avisoHist + renderJogoEstat();
@@ -4176,6 +4185,86 @@ function renderJogoDesempenho(){
 }
 
 // ---------- GOLS ----------
+
+// ---------- DESTAQUES DO JOGO (v5.29) ----------
+window._dzTab = { m:[], v:[], nm:'', nv:'' };
+function dzTabListas(){
+  const d = jogoDados, j = d.j, N = jogoUI.dzN || 10, esc = jogoUI.dzEscopo || 'geral';
+  let m, v;
+  if (esc === 'h2h'){
+    const h = (d.h2h || []).filter(g => g.gm!=null && g.gv!=null).slice(0, N).map(g => ({ data:g.data, mandante:g.mandante, visitante:g.visitante, mandante_id:g.mandante_id, gols_mandante:g.gm, gols_visitante:g.gv, ht_mandante:g.htm, ht_visitante:g.htv }));
+    m = dzNormJogos(h, j.mandante, j.mandante_id, N); v = dzNormJogos(h, j.visitante, j.visitante_id, N);
+  } else if (esc === 'mando'){
+    m = dzNormJogos(jgFiltra(d.rmJogos, j.mandante, j.mandante_id, 'casa'), j.mandante, j.mandante_id, N);
+    v = dzNormJogos(jgFiltra(d.rvJogos, j.visitante, j.visitante_id, 'fora'), j.visitante, j.visitante_id, N);
+  } else {
+    m = dzNormJogos(d.rmJogos, j.mandante, j.mandante_id, N); v = dzNormJogos(d.rvJogos, j.visitante, j.visitante_id, N);
+  }
+  return { m, v };
+}
+function dzTabAbrir(lado, k){
+  const t = window._dzTab, c = DZ_CRIT.find(x => x.k === k); if (!c) return;
+  const esc = jogoUI.dzEscopo, nome = lado === 'm' ? t.nm : t.nv;
+  const rot = esc === 'h2h' ? 'Confrontos diretos' : esc === 'mando' ? (lado === 'm' ? `${nome} em casa` : `${nome} fora`) : nome;
+  dzModalLista(nome, lado === 'm' ? t.m : t.v, c, rot);
+}
+window.dzTabAbrir = dzTabAbrir;
+function renderJogoDestaques(){
+  const d = jogoDados, j = d.j, nm = j.mandante, nv = j.visitante;
+  const { m, v } = dzTabListas();
+  window._dzTab = { m, v, nm, nv };
+  const esc = jogoUI.dzEscopo || 'geral', N = jogoUI.dzN || 10, h2h = esc === 'h2h';
+  const tg = (campo, val, rot) => `<button class="${jogoUI[campo]===val?'on':''}" onclick="jogoUI.${campo}=${typeof val==='number'?val:`'${val}'`};renderJogoConteudo()">${rot}</button>`;
+  const barra = `<div class="jg-barra verde" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">Destaques do jogo
+    <span style="display:flex;gap:10px;flex-wrap:wrap"><span class="jg-toggle">${tg('dzEscopo','geral','Gerais')}${tg('dzEscopo','mando','Casa e fora')}${tg('dzEscopo','h2h','Confrontos diretos')}</span>
+    <span class="jg-toggle">${tg('dzN',5,'5')}${tg('dzN',10,'10')}${tg('dzN',20,'20')}</span></span></div>`;
+  if (m.length < 3 && (h2h || v.length < 3)){
+    return barra + `<p class="msg-vazia">${h2h ? 'Poucos confrontos diretos salvos para este jogo.' : 'Poucos jogos no histórico para calcular destaques.'}</p>`;
+  }
+  const info = h2h ? `Confrontos diretos: ${m.length} jogo(s) entre os dois times (mais recentes primeiro).`
+    : esc === 'mando' ? `${nm} só em casa (${m.length} jogos) e ${nv} só fora (${v.length} jogos).` : `Últimos ${m.length} jogos de ${nm} e ${v.length} de ${nv}, em qualquer mando.`;
+  const cel = (lado, c, lista) => {
+    const hits = lista.filter(c.f).length;
+    if (!lista.length) return '<td>—</td>';
+    const pct = Math.round(hits/lista.length*100), forte = pct >= 80;
+    return `<td><button class="dz-cel${forte?' forte':''}" onclick="dzTabAbrir('${lado}','${c.k}')">${hits} de ${lista.length} <small>(${pct}%)</small></button></td>`;
+  };
+  const linhas = [0.5,1.5,2.5,3.5,4.5].map(l => {
+    const o = DZ_CRIT.find(c => c.k === 'o'+l), u = DZ_CRIT.find(c => c.k === 'u'+l);
+    return h2h ? `<tr><td style="text-align:left">${l}</td>${cel('m',o,m)}${cel('m',u,m)}</tr>`
+               : `<tr><td style="text-align:left">${l}</td>${cel('m',o,m)}${cel('v',o,v)}${cel('m',u,m)}${cel('v',u,v)}</tr>`;
+  }).join('');
+  const cabOU = h2h ? `<tr><th style="text-align:left">Linha</th><th>Over bateu em</th><th>Under bateu em</th></tr>`
+    : `<tr><th style="text-align:left">Linha</th><th colspan="2">Over bateu em</th><th colspan="2">Under bateu em</th></tr><tr><th></th><th>${dzEsc(nm)}</th><th>${dzEsc(nv)}</th><th>${dzEsc(nm)}</th><th>${dzEsc(nv)}</th></tr>`;
+  const ou = `<div class="jg-barra verde sub">Over e Under de gols: em quantos jogos bateu</div>
+    <div class="tabela-scroll"><table class="jg-tab dz-ou">${cabOU}${linhas}</table></div>
+    <div class="dz-reg" style="margin:4px 2px 10px">${info} Clique em um número para ver os jogos. Verde: 80% ou mais.</div>`;
+  const outros = DZ_CRIT.filter(c => !c.linha);
+  const chips = (lado, lista, nome) => {
+    if (!lista.length) return '';
+    const itens = outros.map(c => {
+      const val = c.ht ? lista.filter(g => g.htp!=null && g.htc!=null) : lista;
+      if (val.length < 3) return null;
+      const hits = val.filter(c.f).length; return { c, hits, n:val.length, r:hits/val.length };
+    }).filter(Boolean).sort((a,b) => b.r - a.r);
+    return `<div class="dz-time" style="margin-top:10px"><b>${dzEsc(nome)}</b></div>` + itens.map(x =>
+      `<button class="dz-chip${x.r>=DZ_MIN?'':' fraco'}" onclick="dzTabAbrir('${lado}','${x.c.k}')">${dzEsc(x.c.t(x.hits, x.n))} <i>▾</i></button>`).join('');
+  };
+  const med = (lista, f) => lista.length ? (lista.reduce((a,g) => a + f(g), 0)/lista.length).toFixed(2) : '—';
+  const medias = `<div class="jg-barra verde sub">Médias no período</div><div class="tabela-scroll"><table class="jg-tab">
+    <tr><th style="text-align:left"></th><th>${dzEsc(nm)}</th><th>${dzEsc(nv)}</th></tr>
+    <tr><td style="text-align:left">Gols marcados</td><td>${med(m,g=>g.pro)}</td><td>${med(v,g=>g.pro)}</td></tr>
+    <tr><td style="text-align:left">Gols sofridos</td><td>${med(m,g=>g.con)}</td><td>${med(v,g=>g.con)}</td></tr>
+    <tr><td style="text-align:left">Total de gols no jogo</td><td><b>${med(m,g=>g.pro+g.con)}</b></td><td><b>${med(v,g=>g.pro+g.con)}</b></td></tr></table></div>`;
+  let h2hTab = '';
+  if (h2h){
+    const f = x => (typeof jgData === 'function') ? jgData(x) : String(x||'').slice(0,10);
+    h2hTab = `<div class="jg-barra verde sub">Confrontos usados</div><div class="tabela-scroll"><table class="jg-tab"><tr><th>Data</th><th style="text-align:left">Jogo</th><th>1T</th><th>Final</th><th>Total</th></tr>` +
+      (d.h2h||[]).filter(g => g.gm!=null && g.gv!=null).slice(0,N).map(g => `<tr><td>${f(g.data)}</td><td style="text-align:left">${dzEsc(g.mandante)} x ${dzEsc(g.visitante)}</td><td>${g.htm!=null&&g.htv!=null?g.htm+'-'+g.htv:'—'}</td><td>${g.gm}-${g.gv}</td><td>${g.gm+g.gv}</td></tr>`).join('') + `</table></div>`;
+  }
+  return barra + ou + `<div class="jg-barra verde sub">Destaques (verde forte: 80% ou mais, claro: abaixo disso)</div><div style="padding:4px 2px">${h2h ? chips('m', m, 'Confrontos diretos (visão de '+nm+')') : chips('m', m, nm) + chips('v', v, nv)}</div>` + medias + h2hTab;
+}
+
 function renderJogoGols(){
   const d = jogoDados, j = d.j, nm = j.mandante, nv = j.visitante;
   const em = calcRecorte(d.rmJogos, nm, j.mandante_id), ev = calcRecorte(d.rvJogos, nv, j.visitante_id);
@@ -6637,24 +6726,34 @@ const DZ_CRIT = [
   { k:'sofreu', t:(h,n)=>`sofreu gol em ${h} de ${n}`, f:g=>g.con>0, ht:false, r:'O time sofreu pelo menos 1 gol no jogo.' },
   { k:'g1', t:(h,n)=>`fez gol no 1º tempo em ${h} de ${n}`, f:g=>g.htp>0, ht:true, r:'O time marcou pelo menos 1 gol até o intervalo.' },
   { k:'g2', t:(h,n)=>`fez gol no 2º tempo em ${h} de ${n}`, f:g=>(g.pro-g.htp)>0, ht:true, r:'O time marcou pelo menos 1 gol no 2º tempo (placar final menos placar do 1º tempo).' },
-  { k:'o15', t:(h,n)=>`teve mais de 1.5 gols em ${h} de ${n}`, f:g=>(g.pro+g.con)>=2, ht:false, r:'Soma de gols do jogo (dos dois times) igual ou maior que 2.' },
-  { k:'np', t:(h,n)=>`não perdeu em ${h} de ${n}`, f:g=>g.pro>=g.con, ht:false, r:'O time venceu ou empatou.' }
+  { k:'np', t:(h,n)=>`não perdeu em ${h} de ${n}`, f:g=>g.pro>=g.con, ht:false, r:'O time venceu ou empatou.' },
+  { k:'vit', t:(h,n)=>`venceu em ${h} de ${n}`, f:g=>g.pro>g.con, ht:false, r:'O time venceu o jogo.' },
+  { k:'btts', t:(h,n)=>`ambas marcaram em ${h} de ${n}`, f:g=>g.pro>0&&g.con>0, ht:false, r:'Os dois times marcaram pelo menos 1 gol.' },
+  { k:'cs', t:(h,n)=>`não sofreu gol em ${h} de ${n}`, f:g=>g.con===0, ht:false, r:'O time não sofreu gol.' },
+  ...[0.5,1.5,2.5,3.5,4.5].flatMap(l => [
+    { k:'o'+l, linha:l, lado:'over', t:(h,n)=>`Over ${l} bateu em ${h} de ${n}`, f:g=>(g.pro+g.con)>l, ht:false, r:`A soma de gols do jogo (dos dois times) foi maior que ${l}.` },
+    { k:'u'+l, linha:l, lado:'under', t:(h,n)=>`Under ${l} bateu em ${h} de ${n}`, f:g=>(g.pro+g.con)<l, ht:false, r:`A soma de gols do jogo (dos dois times) foi menor que ${l}.` }
+  ])
 ];
 const DZ_MIN = 0.8, DZ_JOGOS = 10;
 const dzEsc = t => String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-function dzJogosTime(nome, id){
-  const chave = id ? 'id'+String(id) : 'nm'+(nome||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-  const mem = window.__jogosCrusCache && window.__jogosCrusCache[chave];
-  if (!mem || !mem.jogos) return null;
-  return mem.jogos.filter(g => g.gols_mandante!=null && g.gols_visitante!=null)
-    .slice().sort((x,y) => String(y.data||'').localeCompare(String(x.data||''))).slice(0, DZ_JOGOS)
+function dzNormJogos(jogos, nome, id, n){
+  return (jogos||[]).filter(g => g.gols_mandante!=null && g.gols_visitante!=null)
+    .slice().sort((x,y) => String(y.data||'').localeCompare(String(x.data||''))).slice(0, n)
     .map(g => { const m = jgEhMandante(g, nome, id);
       return { data:g.data, casa:m, adv:m?g.visitante:g.mandante, pro:m?g.gols_mandante:g.gols_visitante, con:m?g.gols_visitante:g.gols_mandante,
                htp:m?g.ht_mandante:g.ht_visitante, htc:m?g.ht_visitante:g.ht_mandante }; });
 }
+function dzJogosTime(nome, id){
+  const chave = id ? 'id'+String(id) : 'nm'+(nome||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const mem = window.__jogosCrusCache && window.__jogosCrusCache[chave];
+  if (!mem || !mem.jogos) return null;
+  return dzNormJogos(mem.jogos, nome, id, DZ_JOGOS);
+}
 function dzCalcular(jogos){
   const out = [];
   DZ_CRIT.forEach(c => {
+    if (c.linha === 0.5 && c.lado === 'under') return;
     const val = c.ht ? jogos.filter(g => g.htp!=null && g.htc!=null) : jogos;
     if (val.length < 5) return;
     const hits = val.filter(c.f).length;
@@ -6681,27 +6780,32 @@ function dzBloco(s){
     if (!jg || jg.length < 5){ h += `<div class="dz-vazio">Histórico deste time ainda não carregado. Gere as sugestões de novo ou use a aba Estatísticas de time.</div>`; return; }
     const ds = dzCalcular(jg);
     if (!ds.length){ h += `<div class="dz-vazio">Sem destaque forte (${Math.round(DZ_MIN*100)}% ou mais) nos últimos ${jg.length} jogos.</div>`; return; }
-    h += ds.map(d => `<button class="dz-chip" onclick="event.stopPropagation();dzAbrir(${idx},'${l}','${d.k}')">${dzEsc(d.c.t(d.hits, d.n))} <i>▾</i></button>`).join('');
+    h += ds.slice(0,4).map(d => `<button class="dz-chip" onclick="event.stopPropagation();dzAbrir(${idx},'${l}','${d.k}')">${dzEsc(d.c.t(d.hits, d.n))} <i>▾</i></button>`).join('');
+    if (ds.length > 4) h += `<span class="dz-vazio">+${ds.length-4} destaque(s)</span> `;
   });
-  return h + `</div>`;
+  return h + `<button class="mini" style="margin-top:4px" onclick="event.stopPropagation();fichaDestaques(${idx})">📌 Todos os destaques, over/under e confrontos diretos</button></div>`;
 }
-function dzAbrir(idx, l, k){
-  const j = gradeJogos[idx]; if (!j) return;
-  const [ , nome, id ] = dzLados(j).find(x => x[0] === l);
-  const jg = dzJogosTime(nome, id) || [], c = DZ_CRIT.find(x => x.k === k);
+function dzModalLista(nome, jg, c, titulo){
   const fmt = d => (typeof jgData === 'function') ? jgData(d) : String(d||'').slice(0,10);
   const linhas = jg.map(g => {
     const tem = !c.ht || (g.htp!=null && g.htc!=null);
     const ok = tem && c.f(g);
-    return `<tr class="${ok?'ok':''}"><td>${fmt(g.data)}</td><td>${g.casa?'Casa':'Fora'}</td><td>${dzEsc(g.adv)}</td><td>${g.htp!=null&&g.htc!=null?g.htp+'-'+g.htc:'—'}</td><td>${g.pro}-${g.con}</td><td style="text-align:center">${!tem?'<span style="color:var(--chalk-dim)">1T indisp.</span>':ok?'<b style="color:var(--green)">sim</b>':'<span style="color:var(--red)">não</span>'}</td></tr>`;
+    return `<tr class="${ok?'ok':''}"><td>${fmt(g.data)}</td><td>${g.casa==null?'—':g.casa?'Casa':'Fora'}</td><td>${dzEsc(g.adv)}</td><td>${g.htp!=null&&g.htc!=null?g.htp+'-'+g.htc:'—'}</td><td>${g.pro}-${g.con}</td><td style="text-align:center">${!tem?'<span style="color:var(--chalk-dim)">1T indisp.</span>':ok?'<b style="color:var(--green)">sim</b>':'<span style="color:var(--red)">não</span>'}</td></tr>`;
   }).join('');
   const val = c.ht ? jg.filter(g => g.htp!=null && g.htc!=null) : jg, hits = val.filter(c.f).length;
-  $('ja-modal-conteudo').innerHTML = `<div class="dz-box"><h3 style="margin:0 0 4px">${dzEsc(nome)} ${dzEsc(c.t(hits, val.length))}</h3>
+  $('ja-modal-conteudo').innerHTML = `<div class="dz-box"><h3 style="margin:0 0 4px">${dzEsc(titulo||nome)} ${dzEsc(c.t(hits, val.length))}</h3>
     <div class="dz-reg">Critério: ${c.r} Cumpriu em ${hits} dos ${val.length} jogos${val.length<jg.length?` (${jg.length-val.length} sem placar do 1º tempo ficaram de fora)`:''}.</div>
     <div class="tabela-scroll"><table class="dz-tab"><tr><th>Data</th><th>Mando</th><th>Adversário</th><th>1T</th><th>Final</th><th>Critério</th></tr>${linhas}</table></div>
     <div class="dz-reg">Fonte: histórico de jogos encerrados salvo no app (API-Football).</div></div>`;
   $('ja-modal-overlay').style.display = 'block';
 }
+function dzAbrir(idx, l, k){
+  const j = gradeJogos[idx]; if (!j) return;
+  const [ , nome, id ] = dzLados(j).find(x => x[0] === l);
+  dzModalLista(nome, dzJogosTime(nome, id) || [], DZ_CRIT.find(x => x.k === k));
+}
+function fichaDestaques(idx){ window._subInicial = 'destaques'; fichaJogo(idx); }
+window.fichaDestaques = fichaDestaques;
 window.dzAbrir = dzAbrir;
 
 function sgFavOdd(s){ const o = oddsMap[s.j.fixture_id]; return (o && o.odd_home!=null && o.odd_away!=null) ? Math.min(o.odd_home, o.odd_away) : 99; }
