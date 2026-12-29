@@ -1550,6 +1550,7 @@ rpaTemaResolver();
 
     <div class="tabela-scroll"><table class="comp" style="font-size:13px">
       <tr><th style="text-align:center;white-space:nowrap">Versão</th><th style="text-align:left">O que mudou</th></tr>
+      <tr><td class="valor" style="text-align:center"><b>v5.30</b></td><td><b>Filtro de campeonato</b> nas abas que geram sugestões (Sugestões, Ranking, TOP do dia, Método 0x0, Tendência de gols, Alavancagem, Múltiplas, Clássicos e Punter TOP do dia): escolha Todos ou um campeonato e a geração usa só os jogos dele.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.29</b></td><td><b>Aba Destaques na ficha do jogo</b>: Over e Under 0.5 a 4.5 com "bateu em X de N jogos", ambas marcam, vitórias e jogos sem sofrer gol, em jogos gerais, só casa e fora ou confrontos diretos (5, 10 ou 20 jogos), tudo clicável com os jogos usados. Nos cards, mais destaques e atalho para a aba.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.28</b></td><td><b>Seletor Dia, Noite e Auto</b> no canto da tela. Dia é o claro e vinho (com vinho mais vivo e faixa de destaque), Noite é o escuro e verde de antes, Auto troca às 6h e às 18h.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.27</b></td><td><b>Tema claro e vinho</b> (padrão, com botão 🎨 para voltar ao escuro e verde) e volta dos cards em grade nas Sugestões, agora com os Destaques dos últimos 10 jogos dentro do card. O clique no destaque abre os jogos usados numa janela.</td></tr>
@@ -2201,7 +2202,7 @@ function filtraPrincipais(jogos, checkboxId){
 // ==========================================================
 // CONFIGURAÇÃO — preencha com os dados do SEU projeto Supabase
 // ==========================================================
-const APP_VERSAO = "v5.29";
+const APP_VERSAO = "v5.30";
 const SUPABASE_URL = "https://numdfazhxvykfemnvtxf.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_bGpo0XBNosRx9H4vwvPvvA_uPQL6Nph";
 const EDGE_URL = SUPABASE_URL + "/functions/v1/scanner";
@@ -2343,7 +2344,15 @@ $('a-data').value = hojeISO();
 function aviso(el, texto, tipo){
   el.innerHTML = texto ? `<div class="aviso ${tipo==='erro'?'erro':''}">${texto}</div>` : '';
 }
+function lgAtivo(){
+  try{
+    const sec = document.querySelector('section.on'); const sel = sec && sec.querySelector('.lg-sel');
+    return sel && sel.value ? sel.value : '';
+  }catch(_){ return ''; }
+}
 async function chamarEdge(params){
+  const semLiga = params && params.semliga;
+  if (semLiga){ params = Object.assign({}, params); delete params.semliga; }
   const url = EDGE_URL + '?' + new URLSearchParams(params).toString();
   const res = await fetch(url, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY }});
   if (!res.ok) throw new Error('Edge Function respondeu ' + res.status);
@@ -2353,6 +2362,11 @@ async function chamarEdge(params){
   if (txt.includes('reached the request limit')){
     if ($('cota-medidor')) $('cota-medidor').innerHTML = `📊 <b style="color:var(--red)">LIMITE ATINGIDO</b> · reseta em ${tempoAteReset()}`;
     throw new Error(`Limite diário de requisições da API atingido. A cota reseta em ${tempoAteReset()} (às 21h horário de Salvador). Até lá, os dados já salvos no banco continuam funcionando. Dica: ative os filtros de economia (só meus campeonatos, ocultar amadoras) para o próximo dia.`);
+  }
+  // v5.30: campeonato escolhido na aba aberta (só para a grade de quem gera sugestões)
+  if (!semLiga && params && params.acao === 'grade' && Array.isArray(dados.jogos)){
+    const lg = lgAtivo();
+    if (lg) dados.jogos = dados.jogos.filter(j => `${j.pais} — ${j.liga}` === lg);
   }
   return dados;
 }
@@ -12676,7 +12690,7 @@ async function cfConferir(id){
     const dataDe = a => (a[8] && /^\d{4}-\d{2}-\d{2}$/.test(a[8])) ? a[8] : ((gradeJogos.find(g => String(g.fixture_id) === String(a[9])) || {}).data_jogo || hojeISO());
     const dias = [...new Set(itens.map(x => dataDe(x.a)))];
     const porDia = {};
-    for (const d of dias){ try{ const rg = await chamarEdge({ acao:'grade', data:d, forcar:1 }); porDia[d] = rg.jogos || []; }catch(_){ porDia[d] = []; } }
+    for (const d of dias){ try{ const rg = await chamarEdge({ acao:'grade', data:d, forcar:1, semliga:1 }); porDia[d] = rg.jogos || []; }catch(_){ porDia[d] = []; } }
     const norm = t => (t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
     let g = 0, r = 0, pend = 0, sem = 0;
     itens.forEach(({ b, a }) => {
@@ -12773,6 +12787,38 @@ function hrIniciar(){
 }
 window.hrAplicar = hrAplicar;
 document.addEventListener('DOMContentLoaded', hrIniciar); if (document.readyState !== 'loading') hrIniciar();
+
+// ---- v5.30: escolher o campeonato antes de gerar as sugestões ----
+const LG_ABAS = ['su','rk','td','m0','gl','al','punter-td','mt','cl'];
+const _lgCache = {};
+async function lgCarregar(pre){
+  const inp = $(pre+'-data'), sel = $(pre+'-lgsel'); if (!sel) return;
+  const data = (inp && inp.value) || hojeISO();
+  if (sel.dataset.data === data) return;
+  sel.dataset.data = data;
+  const atual = sel.value;
+  try{
+    let jogos = _lgCache[data];
+    if (!jogos){ const r = await chamarEdge({ acao:'grade', data, semliga:1 }); jogos = _lgCache[data] = r.jogos || []; }
+    const cont = {};
+    semBase(jogos).forEach(j => { const k = `${j.pais} — ${j.liga}`; cont[k] = (cont[k]||0) + 1; });
+    const nomes = Object.keys(cont).sort((a,b) => a.localeCompare(b));
+    sel.innerHTML = `<option value="">Todos os campeonatos</option>` + nomes.map(n => `<option value="${n.replace(/"/g,'&quot;')}">${n} (${cont[n]})</option>`).join('');
+    if (atual && cont[atual]) sel.value = atual;
+  }catch(_){ sel.dataset.data = ''; }
+}
+function lgIniciar(){
+  LG_ABAS.forEach(pre => {
+    const inp = $(pre+'-data'); if (!inp || $(pre+'-lgsel')) return;
+    const alvo = inp.closest('div') && inp.closest('div') !== inp.closest('section') && inp.parentNode.children.length <= 2 ? inp.parentNode : inp;
+    alvo.insertAdjacentHTML('afterend', `<div class="lg-wrap" style="display:inline-block"><label for="${pre}-lgsel">🏆 Campeonato</label><select id="${pre}-lgsel" class="lg-sel" style="width:auto;min-width:200px;max-width:320px" title="Gerar só com os jogos de um campeonato"><option value="">Todos os campeonatos</option></select></div>`);
+    const sel = $(pre+'-lgsel');
+    const abrir = () => lgCarregar(pre);
+    sel.addEventListener('focus', abrir); sel.addEventListener('mousedown', abrir);
+    inp.addEventListener('change', () => { sel.dataset.data = ''; sel.innerHTML = '<option value="">Todos os campeonatos</option>'; });
+  });
+}
+document.addEventListener('DOMContentLoaded', lgIniciar); if (document.readyState !== 'loading') lgIniciar();
 async function carregarTicklay(forcar){
   const bt = $('btn-ticklay'); if (bt) bt.disabled = true;
   const st = $('ticklay-status');
