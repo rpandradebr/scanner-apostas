@@ -445,6 +445,29 @@
 .tk-chip{display:inline-block;margin-left:8px;padding:1px 8px;border:1px solid var(--amber);border-radius:6px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--amber);white-space:nowrap;vertical-align:middle}
 .tk-chip small{color:var(--chalk-dim);font-size:10.5px}
 .tk-chip.tk-vazio{border-color:rgba(237,234,224,.25);color:var(--chalk-dim)}
+.sg-wrap{display:grid;grid-template-columns:minmax(300px,0.9fr) minmax(0,1.3fr);gap:14px;align-items:start}
+@media(max-width:900px){.sg-wrap{grid-template-columns:minmax(0,1fr)}}
+.sg-lista{display:flex;flex-direction:column;gap:4px}
+.sg-grp{font-size:12px;color:var(--chalk-dim);margin:10px 4px 2px}
+.sg-row{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:10px;border:1px solid transparent;background:var(--pitch);cursor:pointer}
+.sg-row:hover{border-color:var(--line,rgba(255,255,255,.12))}
+.sg-row.sel{border-color:var(--green);background:rgba(46,204,113,.08)}
+.sg-nt{width:38px;height:38px;border-radius:50%;border:2px solid var(--green);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none}
+.sg-mid{flex:1;min-width:0}
+.sg-t{font-weight:600;font-size:14px;line-height:1.25}
+.sg-s{font-size:12px;color:var(--chalk-dim);margin-top:1px}
+.sg-dz{margin-top:4px;font-size:11.5px;color:#a9d3f5;background:#12304a;border:1px solid #2f6a9e;border-radius:6px;padding:2px 8px;display:inline-block;max-width:100%}
+.sg-ic{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:120px;align-items:center}
+.sg-det{position:sticky;top:8px}
+.dz-bloco{margin-top:12px;border-top:1px solid rgba(255,255,255,.1);padding-top:10px}
+.dz-tit{font-weight:700;color:var(--green);margin-bottom:6px}.dz-tit small{font-weight:400;color:var(--chalk-dim);margin-left:6px}
+.dz-time{font-size:12.5px;margin:8px 0 4px}
+.dz-vazio{font-size:12px;color:var(--chalk-dim)}
+.dz-chip{background:#12304a;border:1px solid #2f6a9e;color:#a9d3f5;border-radius:7px;padding:4px 10px;font-size:12px;margin:0 5px 5px 0;cursor:pointer;text-align:left}
+.dz-chip:hover{background:#1d4d78}
+.dz-box{background:var(--pitch);border-radius:10px;padding:10px;margin-top:6px;font-size:12.5px}
+.dz-reg{font-size:11.5px;color:var(--chalk-dim);margin:6px 0}
+.dz-tab{width:100%;font-size:12px}.dz-tab tr.ok td{background:rgba(46,204,113,.12)}
 </style>
 </head>
 <body>
@@ -1055,7 +1078,7 @@
     </label>
     <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:8px 0 10px">
       <div><label for="su-ordem">Ver sugestões por</label>
-        <select id="su-ordem" style="width:auto"><option value="nota">⭐ Melhor nota (top 10)</option><option value="hora">🕐 Horário (todas, em ordem de hora)</option></select></div>
+        <select id="su-ordem" style="width:auto"><option value="nota">⭐ Melhor nota (top 10)</option><option value="fav">🏆 Favorito (menor odd, todas)</option><option value="hora">🕐 Horário (todas, em ordem de hora)</option></select></div>
       <div><label for="su-hora-de">Horário livre: das</label><input type="time" id="su-hora-de" style="width:auto"></div>
       <div><label for="su-hora-ate">até</label><input type="time" id="su-hora-ate" style="width:auto"></div>
       <button class="mini" id="su-hora-limpar" type="button">Limpar horário</button>
@@ -1124,7 +1147,7 @@
     </div>
     <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin:8px 0 10px">
       <div><label for="cp-ordem">Ver por</label>
-        <select id="cp-ordem" style="width:auto"><option value="nota">⭐ Melhor nota</option><option value="hora">🕐 Horário</option></select></div>
+        <select id="cp-ordem" style="width:auto"><option value="nota">⭐ Melhor nota</option><option value="fav">🏆 Favorito (menor odd)</option><option value="hora">🕐 Horário</option></select></div>
       <div><label for="cp-hora-de">Horário livre: das</label><input type="time" id="cp-hora-de" style="width:auto"></div>
       <div><label for="cp-hora-ate">até</label><input type="time" id="cp-hora-ate" style="width:auto"></div>
       <button class="mini" id="cp-hora-limpar" type="button">Limpar horário</button>
@@ -1502,6 +1525,7 @@
 
     <div class="tabela-scroll"><table class="comp" style="font-size:13px">
       <tr><th style="text-align:center;white-space:nowrap">Versão</th><th style="text-align:left">O que mudou</th></tr>
+      <tr><td class="valor" style="text-align:center"><b>v5.26</b></td><td><b>Sugestões em lista + detalhe</b> (Sugestões do dia e Por campeonato), ordem por nota, favorito ou horário, e <b>Destaques dos últimos 10 jogos</b> clicáveis, que abrem os jogos usados no cálculo. Corrige o salvamento automático, que não pegava o botão Salvar do card.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.25</b></td><td><b>Salvamento automático das sugestões geradas</b> no Histórico de sugestões (opção ligada por padrão, com caixa para desligar). Depois é só abrir o Histórico e clicar em Atualizar resultados para ver green/red.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.24</b></td><td><b>Botão ✅ Conferir resultados nas abas de sugestões</b> (Trader e Punter): marca GREEN/RED em cada sugestão dos jogos encerrados, com resumo de acertos. Também filtro por horário nas abas Punter.</td></tr>
       <tr><td class="valor" style="text-align:center"><b>v5.23</b></td><td><b>Filtro por horário em todas as abas de sugestões</b>: Top do dia, Ranking, Método 0x0, Tendência de gols, Alavancagem e Nota 10 (horário livre de/até e ordenar por horário).</td></tr>
@@ -2149,7 +2173,7 @@ function filtraPrincipais(jogos, checkboxId){
 // ==========================================================
 // CONFIGURAÇÃO — preencha com os dados do SEU projeto Supabase
 // ==========================================================
-const APP_VERSAO = "v5.25";
+const APP_VERSAO = "v5.26";
 const SUPABASE_URL = "https://numdfazhxvykfemnvtxf.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_bGpo0XBNosRx9H4vwvPvvA_uPQL6Nph";
 const EDGE_URL = SUPABASE_URL + "/functions/v1/scanner";
@@ -6586,19 +6610,132 @@ window._sugCardFn = s => `
           </div>
         </div>`;
 
-// monta a lista de sugestões: top N por nota OU todas por horário, com janela de horário livre
+// ---- v5.26: destaques dos últimos 10 jogos (clicáveis) + layout lista/detalhe ----
+const DZ_CRIT = [
+  { k:'marcou', t:(h,n)=>`marcou em ${h} de ${n}`, f:g=>g.pro>0, ht:false, r:'O time marcou pelo menos 1 gol no jogo.' },
+  { k:'sofreu', t:(h,n)=>`sofreu gol em ${h} de ${n}`, f:g=>g.con>0, ht:false, r:'O time sofreu pelo menos 1 gol no jogo.' },
+  { k:'g1', t:(h,n)=>`fez gol no 1º tempo em ${h} de ${n}`, f:g=>g.htp>0, ht:true, r:'O time marcou pelo menos 1 gol até o intervalo.' },
+  { k:'g2', t:(h,n)=>`fez gol no 2º tempo em ${h} de ${n}`, f:g=>(g.pro-g.htp)>0, ht:true, r:'O time marcou pelo menos 1 gol no 2º tempo (placar final menos placar do 1º tempo).' },
+  { k:'o15', t:(h,n)=>`teve mais de 1.5 gols em ${h} de ${n}`, f:g=>(g.pro+g.con)>=2, ht:false, r:'Soma de gols do jogo (dos dois times) igual ou maior que 2.' },
+  { k:'np', t:(h,n)=>`não perdeu em ${h} de ${n}`, f:g=>g.pro>=g.con, ht:false, r:'O time venceu ou empatou.' }
+];
+const DZ_MIN = 0.8, DZ_JOGOS = 10;
+const dzEsc = t => String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function dzJogosTime(nome, id){
+  const chave = id ? 'id'+String(id) : 'nm'+(nome||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const mem = window.__jogosCrusCache && window.__jogosCrusCache[chave];
+  if (!mem || !mem.jogos) return null;
+  return mem.jogos.filter(g => g.gols_mandante!=null && g.gols_visitante!=null)
+    .slice().sort((x,y) => String(y.data||'').localeCompare(String(x.data||''))).slice(0, DZ_JOGOS)
+    .map(g => { const m = jgEhMandante(g, nome, id);
+      return { data:g.data, casa:m, adv:m?g.visitante:g.mandante, pro:m?g.gols_mandante:g.gols_visitante, con:m?g.gols_visitante:g.gols_mandante,
+               htp:m?g.ht_mandante:g.ht_visitante, htc:m?g.ht_visitante:g.ht_mandante }; });
+}
+function dzCalcular(jogos){
+  const out = [];
+  DZ_CRIT.forEach(c => {
+    const val = c.ht ? jogos.filter(g => g.htp!=null && g.htc!=null) : jogos;
+    if (val.length < 5) return;
+    const hits = val.filter(c.f).length;
+    if (hits/val.length >= DZ_MIN) out.push({ k:c.k, hits, n:val.length, c });
+  });
+  return out.sort((a,b) => (b.hits/b.n)-(a.hits/a.n) || b.n-a.n);
+}
+function dzIdx(j){ const i = gradeJogos.indexOf(j); return i >= 0 ? i : (gradeJogos.push(j)-1); }
+function dzLados(j){ return [['m', j.mandante, j.mandante_id], ['v', j.visitante, j.visitante_id]]; }
+function dzMelhor(s){
+  let melhor = null;
+  dzLados(s.j).forEach(([l, nome, id]) => {
+    const jg = dzJogosTime(nome, id); if (!jg) return;
+    dzCalcular(jg).forEach(d => { const sc = d.hits/d.n + d.n/1000; if (!melhor || sc > melhor.sc) melhor = { sc, nome, d }; });
+  });
+  return melhor ? `${dzEsc(melhor.nome)} ${melhor.d.c.t(melhor.d.hits, melhor.d.n)}` : '';
+}
+function dzBloco(s){
+  const idx = dzIdx(s.j);
+  let h = `<div class="dz-bloco" onclick="event.stopPropagation()"><div class="dz-tit">Destaques (últimos ${DZ_JOGOS} jogos) <small>clique para ver os jogos usados</small></div>`;
+  dzLados(s.j).forEach(([l, nome, id]) => {
+    const jg = dzJogosTime(nome, id);
+    h += `<div class="dz-time"><b>${dzEsc(nome)}</b> ${l==='m'?'🏠':'✈️'}</div>`;
+    if (!jg || jg.length < 5){ h += `<div class="dz-vazio">Histórico deste time ainda não carregado. Gere as sugestões de novo ou use a aba Estatísticas de time.</div>`; return; }
+    const ds = dzCalcular(jg);
+    if (!ds.length){ h += `<div class="dz-vazio">Sem destaque forte (${Math.round(DZ_MIN*100)}% ou mais) nos últimos ${jg.length} jogos.</div>`; return; }
+    h += ds.map(d => `<button class="dz-chip" onclick="event.stopPropagation();dzAbrir(${idx},'${l}','${d.k}')">${dzEsc(d.c.t(d.hits, d.n))} <i>▾</i></button>`).join('');
+  });
+  return h + `<div class="dz-panel" id="dz-p-${idx}"></div></div>`;
+}
+function dzAbrir(idx, l, k){
+  const j = gradeJogos[idx], painel = $('dz-p-'+idx); if (!j || !painel) return;
+  const chave = l+k;
+  if (painel.dataset.open === chave){ painel.innerHTML = ''; painel.dataset.open = ''; return; }
+  const [ , nome, id ] = dzLados(j).find(x => x[0] === l);
+  const jg = dzJogosTime(nome, id) || [], c = DZ_CRIT.find(x => x.k === k);
+  const fmt = d => (typeof jgData === 'function') ? jgData(d) : String(d||'').slice(0,10);
+  const linhas = jg.map(g => {
+    const tem = !c.ht || (g.htp!=null && g.htc!=null);
+    const ok = tem && c.f(g);
+    return `<tr class="${ok?'ok':''}"><td>${fmt(g.data)}</td><td>${g.casa?'Casa':'Fora'}</td><td>${dzEsc(g.adv)}</td><td>${g.htp!=null&&g.htc!=null?g.htp+'-'+g.htc:'—'}</td><td>${g.pro}-${g.con}</td><td style="text-align:center">${!tem?'<span style="color:var(--chalk-dim)">1T indisp.</span>':ok?'<b style="color:var(--green)">sim</b>':'<span style="color:var(--red)">não</span>'}</td></tr>`;
+  }).join('');
+  const val = c.ht ? jg.filter(g => g.htp!=null && g.htc!=null) : jg, hits = val.filter(c.f).length;
+  painel.dataset.open = chave;
+  painel.innerHTML = `<div class="dz-box"><div style="display:flex;justify-content:space-between;gap:8px"><b>${dzEsc(nome)} ${dzEsc(c.t(hits, val.length))}</b><button class="mini" onclick="event.stopPropagation();dzAbrir(${idx},'${l}','${k}')">Fechar</button></div>
+    <div class="dz-reg">Critério: ${c.r} Cumpriu em ${hits} dos ${val.length} jogos${val.length<jg.length?` (${jg.length-val.length} sem placar do 1º tempo ficaram de fora)`:''}.</div>
+    <div class="tabela-scroll"><table class="dz-tab"><tr><th>Data</th><th>Mando</th><th>Adversário</th><th>1T</th><th>Final</th><th>Critério</th></tr>${linhas}</table></div>
+    <div class="dz-reg">Fonte: histórico de jogos encerrados salvo no app (API-Football).</div></div>`;
+}
+window.dzAbrir = dzAbrir;
+
+function sgFavOdd(s){ const o = oddsMap[s.j.fixture_id]; return (o && o.odd_home!=null && o.odd_away!=null) ? Math.min(o.odd_home, o.odd_away) : 99; }
+function sgArgs(s, peg){
+  const q = t => String(t||'').replace(/'/g, String.fromCharCode(92,39));
+  return `'${q(s.j.mandante)}','${q(s.j.visitante)}','${q((s.j.pais?s.j.pais+' — ':'')+(s.j.liga||''))}','${s.mercado}',${s.nota.toFixed(1)},'${q(s.motivo).replace(/&quot;/g,'')}', this, '${s.j.hora||''}', '${s.j.data_jogo||$('su-data').value||''}', ${s.j.fixture_id||'null'}${peg?', true':''}`;
+}
+function sgLinha(s, K, i, sel){
+  const fav = sgFavOdd(s), cor = s.nota>=9?'var(--green)':s.nota>=7.5?'var(--amber)':'var(--chalk-dim)';
+  const dz = dzMelhor(s);
+  return `<div class="sg-row${sel?' sel':''}" data-i="${i}" onclick="sgSel(${K},${i})">
+    <div class="sg-nt" style="border-color:${cor};color:${cor}">${s.nota>=10?'10':s.nota.toFixed(1)}</div>
+    <div class="sg-mid">
+      <div class="sg-t">${dzEsc(s.j.mandante)} x ${dzEsc(s.j.visitante)}${seloAoVivo(s.j.fixture_id)}</div>
+      <div class="sg-s">${s.j.hora||''} · ${fav<99?'fav '+fav.toFixed(2)+' · ':''}${dzEsc(s.mercado)}</div>
+      ${dz?`<div class="sg-dz">${dz}</div>`:''}
+    </div>
+    <div class="sg-ic"><button class="mini" title="Salvar no histórico" onclick="event.stopPropagation();salvarSugestao(${sgArgs(s,false)})">💾</button><button class="mini" style="border-color:var(--green);color:var(--green)" title="Peguei" onclick="event.stopPropagation();salvarSugestao(${sgArgs(s,true)})">✅</button></div>
+  </div>`;
+}
+function sgDetalhe(s, fn){
+  let h = fn(s);
+  const marca = '<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">';
+  const pos = h.lastIndexOf(marca);
+  const bloco = dzBloco(s);
+  return pos >= 0 ? h.slice(0,pos) + bloco + h.slice(pos) : h + bloco;
+}
+window._sgReg = window._sgReg || { n:0 };
+function sgSel(K, i){
+  const r = window._sgReg[K]; if (!r) return;
+  const wrap = document.getElementById('sg-w-'+K); if (!wrap) return;
+  wrap.querySelectorAll('.sg-row').forEach(e => e.classList.toggle('sel', +e.dataset.i === i));
+  wrap.querySelector('.sg-det').innerHTML = sgDetalhe(r.lista[i], r.fn);
+  if (window.innerWidth < 900) wrap.querySelector('.sg-det').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+window.sgSel = sgSel;
+
+// monta a lista de sugestões: lista à esquerda, detalhe com destaques à direita
 function montarListaSug(base, modo, de, ate, limite, fn){
-  const lista = base.filter(s => (!de || (s.j.hora||'') >= de) && (!ate || (s.j.hora||'') <= ate));
+  let lista = base.filter(s => (!de || (s.j.hora||'') >= de) && (!ate || (s.j.hora||'') <= ate));
   if (!lista.length) return '<div class="aviso">Nenhuma sugestão neste horário. Amplie a janela ou limpe o horário.</div>';
-  if (modo === 'hora'){
-    const grupos = {};
-    lista.forEach(s => { const h = (s.j.hora||'').slice(0,2) || '??'; (grupos[h] = grupos[h] || []).push(s); });
-    return Object.keys(grupos).sort().map(h => {
-      const arr = grupos[h].sort((a,c) => String(a.j.hora).localeCompare(String(c.j.hora)) || c.nota - a.nota);
-      return `<h3 style="margin:18px 0 6px">🕐 ${h}h <span style="font-size:13px;font-weight:400;color:var(--chalk-dim)">— ${arr.length} sugestão(ões)</span></h3><div class="semaforo">${arr.map(fn).join('')}</div>`;
-    }).join('');
-  }
-  return '<div class="semaforo">' + lista.slice(0, limite).map(fn).join('') + '</div>';
+  if (modo === 'hora') lista = lista.slice().sort((a,c) => String(a.j.hora).localeCompare(String(c.j.hora)) || c.nota - a.nota || sgFavOdd(a) - sgFavOdd(c));
+  else if (modo === 'fav') lista = lista.slice().sort((a,c) => sgFavOdd(a) - sgFavOdd(c) || c.nota - a.nota);
+  else lista = lista.slice().sort((a,c) => c.nota - a.nota || sgFavOdd(a) - sgFavOdd(c)).slice(0, limite);
+  const K = ++window._sgReg.n;
+  window._sgReg[K] = { lista, fn };
+  if (K > 40) delete window._sgReg[K-40];
+  let linhas = '', ult = '';
+  lista.forEach((s, i) => {
+    if (modo === 'hora'){ const hh = (s.j.hora||'').slice(0,2) || '??'; if (hh !== ult){ linhas += `<div class="sg-grp">🕐 ${hh}h</div>`; ult = hh; } }
+    linhas += sgLinha(s, K, i, i === 0);
+  });
+  return `<div class="sg-wrap" id="sg-w-${K}"><div class="sg-lista">${linhas}</div><div class="sg-det">${sgDetalhe(lista[0], fn)}</div></div>`;
 }
 window.montarListaSug = montarListaSug;
 function renderSugestoesLista(){
@@ -12434,12 +12571,12 @@ function cfApurar(mercado, gm, gv, fx){
 async function cfConferir(id){
   const box = $(id), bar = $('hr-'+id); if (!box || !bar) return;
   const btn = bar.querySelector('.cf-btn'), out = bar.querySelector('.cf-res');
-  const botoes = [...box.querySelectorAll('[onclick*="salvarSugestao("]')];
+  const botoes = [...box.querySelectorAll('[onclick*="salvarSugestao("]')].filter(b => !b.closest('.sg-det'));
   if (!botoes.length){ out.textContent = 'Nada para conferir. Gere a lista primeiro.'; return; }
   btn.disabled = true; btn.textContent = '⏳ Conferindo...';
   try{
     const vistos = new Set();
-    const itens = botoes.filter(b => { const c = b.closest('tr, .mercado, .semaforo > div') || b.parentNode; if (vistos.has(c)) return false; vistos.add(c); return true; })
+    const itens = botoes.filter(b => { const c = b.closest('tr, .sg-row, .mercado, .semaforo > div') || b.parentNode; if (vistos.has(c)) return false; vistos.add(c); return true; })
       .map(b => ({ b, a: cfArgs(b.getAttribute('onclick')||'') })).filter(x => x.a && x.a.length >= 10);
     const dataDe = a => (a[8] && /^\d{4}-\d{2}-\d{2}$/.test(a[8])) ? a[8] : ((gradeJogos.find(g => String(g.fixture_id) === String(a[9])) || {}).data_jogo || hojeISO());
     const dias = [...new Set(itens.map(x => dataDe(x.a)))];
@@ -12485,8 +12622,8 @@ async function asSalvar(id){
   const box = $(id), bar = $('hr-'+id); if (!box || !asLigado() || window._autoSalvando) return;
   const cards = new Set();
   const botoes = [...box.querySelectorAll('[onclick*="salvarSugestao("]')].filter(b => {
-    if (b.dataset.as || !/,\s*false\s*\)/.test(b.getAttribute('onclick')||'')) return false;
-    const c = b.closest('tr, .mercado, .semaforo > div') || b.parentNode; if (cards.has(c)) return false; cards.add(c); return true;
+    if (b.dataset.as || b.closest('.sg-det') || /,\s*true\s*\)/.test(b.getAttribute('onclick')||'')) return false;
+    const c = b.closest('tr, .sg-row, .mercado, .semaforo > div') || b.parentNode; if (cards.has(c)) return false; cards.add(c); return true;
   });
   if (!botoes.length) return;
   window._autoSalvando = true;
